@@ -1,0 +1,177 @@
+-- ARC map views while you edit or race:
+--  * Minimap: racing line, gates and ghost over the game's minimap (follows its zoom and the
+--    "rotate minimap" setting).
+--  * Trail View: a see-through track in the middle of the screen that turns with you
+--    (/rally trail, off at first).
+local _, A = ...
+local T = A.T
+
+local M = {}
+A.Minimap = M
+
+-- minimap diameter in yards for each zoom level (outdoors / indoors)
+local OUTDOOR = { [0] = 466 + 2 / 3, 400, 333 + 1 / 3, 266 + 2 / 3, 200, 133 + 1 / 3 }
+local INDOOR = { [0] = 300, 240, 180, 120, 80, 50 }
+local YELLOW, WHITE, BLUE, GREEN = { 1, 0.82, 0.29 }, { 0.97, 0.96, 0.92 }, { 0.37, 0.64, 0.88 }, { 0.31, 0.77, 0.42 }
+local TRAIL_SIZE, TRAIL_YARDS = 420, 55 -- Trail View: pixels across, yards from the middle to the edge
+
+-- clip the segment a-b to a circle of radius r around 0,0; nil when it lies outside
+local function clip(ax, ay, bx, by, r)
+	local dx, dy = bx - ax, by - ay
+	local A2 = dx * dx + dy * dy
+	local B = 2 * (ax * dx + ay * dy)
+	local C = ax * ax + ay * ay - r * r
+	if A2 == 0 then
+		if C <= 0 then return ax, ay, bx, by end
+		return
+	end
+	local disc = B * B - 4 * A2 * C
+	if disc < 0 then return end
+	local s = math.sqrt(disc)
+	local u1, u2 = math.max(0, (-B - s) / (2 * A2)), math.min(1, (-B + s) / (2 * A2))
+	if u1 > u2 then return end
+	return ax + dx * u1, ay + dy * u1, ax + dx * u2, ay + dy * u2
+end
+M.clip = clip
+
+-- what to show: the race, else the editor
+local function content()
+	local E, R = A.Editor, A.Race
+	if R and R.state and R.stage then
+		local ghostX, ghostY
+		if R.state == "running" then ghostX, ghostY = R:GhostAt(R:Elapsed()) end
+		return R.stage.gates, R.stage.line, (R:NextGate()), ghostX, ghostY
+	elseif E and E.active then
+		return E.gates, E.line
+	end
+end
+
+-- a canvas: a frame with a pool of lines
+local function canvas(parent)
+	local c = CreateFrame("Frame", nil, parent)
+	c.lines, c.used = {}, 0
+	return c
+end
+
+local function begin(c) c.used = 0 end
+local function finish(c) for i = c.used + 1, #c.lines do c.lines[i]:Hide() end end
+
+-- draw a world segment on canvas c (x north, y west), seen from (px, py), turned by rot
+local function segment(c, view, ax, ay, bx, by, color, alpha, thick)
+	local x1, y1 = view.at(ax, ay)
+	local x2, y2 = view.at(bx, by)
+	x1, y1, x2, y2 = clip(x1, y1, x2, y2, view.r)
+	if not x1 then return end
+	c.used = c.used + 1
+	local l = c.lines[c.used]
+	if not l then
+		l = c:CreateLine(nil, "OVERLAY")
+		c.lines[c.used] = l
+	end
+	l:SetStartPoint("CENTER", c, x1, y1)
+	l:SetEndPoint("CENTER", c, x2, y2)
+	if view.fade then -- Trail View: fainter towards the edge
+		local d = math.sqrt(((x1 + x2) / 2) ^ 2 + ((y1 + y2) / 2) ^ 2) / view.r
+		alpha = alpha * math.max(0, 1 - d * d)
+	end
+	l:SetColorTexture(color[1], color[2], color[3], alpha)
+	l:SetThickness(thick)
+	l:Show()
+end
+
+local function makeView(px, py, k, rot, r, fade)
+	local cr, sr = math.cos(rot), math.sin(rot)
+	return {
+		r = r, fade = fade,
+		at = function(x, y)
+			local east, north = -(y - py), x - px
+			return (east * cr + north * sr) * k, (-east * sr + north * cr) * k
+		end,
+	}
+end
+
+local function drawTrack(c, view, gates, path, nextGate, gx, gy, k, borders)
+	if path then
+		for i = 2, #path do
+			local a, b = path[i - 1], path[i]
+			if borders then -- Trail View: two light edges around the racing line
+				local dx, dy = b[1] - a[1], b[2] - a[2]
+				local len = math.sqrt(dx * dx + dy * dy)
+				if len > 0 then
+					local ox, oy = -dy / len * 3, dx / len * 3
+					segment(c, view, a[1] + ox, a[2] + oy, b[1] + ox, b[2] + oy, WHITE, 0.8, 2)
+					segment(c, view, a[1] - ox, a[2] - oy, b[1] - ox, b[2] - oy, WHITE, 0.8, 2)
+				end
+			else
+				segment(c, view, a[1], a[2], b[1], b[2], BLUE, 0.9, 2)
+			end
+		end
+	end
+	for i, g in ipairs(gates) do
+		local hx, hy = -math.sin(g.angle) * g.width / 2, math.cos(g.angle) * g.width / 2
+		local col = (g == nextGate) and GREEN or (i == 1 and WHITE or YELLOW)
+		segment(c, view, g.x - hx, g.y - hy, g.x + hx, g.y + hy, col, 1, g == nextGate and 4 or 3)
+	end
+	if gx then -- the ghost: a small diamond
+		local s = 3 / k
+		segment(c, view, gx - s, gy, gx, gy + s, BLUE, 0.95, 2)
+		segment(c, view, gx, gy + s, gx + s, gy, BLUE, 0.95, 2)
+		segment(c, view, gx + s, gy, gx, gy - s, BLUE, 0.95, 2)
+		segment(c, view, gx, gy - s, gx - s, gy, BLUE, 0.95, 2)
+	end
+end
+
+local mini, trail
+
+function M:Draw()
+	local gates, path, nextGate, gx, gy = content()
+	local px, py = UnitPosition("player")
+	local s = A.db and A.db.settings or {}
+
+	-- minimap
+	if mini then
+		begin(mini)
+		if gates and px and s.minimap ~= false then
+			local zoom = Minimap:GetZoom() or 0
+			local yards = ((IsIndoors and IsIndoors()) and INDOOR or OUTDOOR)[zoom] or 466
+			local radius = Minimap:GetWidth() / 2
+			local k = radius / (yards / 2)
+			local rot = (GetCVar and GetCVar("rotateMinimap") == "1") and (GetPlayerFacing and GetPlayerFacing() or 0) or 0
+			drawTrack(mini, makeView(px, py, k, rot, radius - 2), gates, path, nextGate, gx, gy, k)
+		end
+		finish(mini)
+	end
+
+	-- Trail View: heading up, in the middle of the screen
+	if trail then
+		begin(trail)
+		local on = gates and px and s.trailView
+		if on then
+			local k = (TRAIL_SIZE / 2) / TRAIL_YARDS
+			local view = makeView(px, py, k, GetPlayerFacing and GetPlayerFacing() or 0, TRAIL_SIZE / 2, true)
+			drawTrack(trail, view, gates, path, nextGate, gx, gy, k, true)
+			-- you
+			segment(trail, { r = 999, at = function(x, y) return x, y end }, -7, -8, 0, 10, YELLOW, 1, 3)
+			segment(trail, { r = 999, at = function(x, y) return x, y end }, 7, -8, 0, 10, YELLOW, 1, 3)
+			trail:SetAlpha((InCombatLockdown and InCombatLockdown()) and 0.3 or 0.9)
+		end
+		finish(trail)
+	end
+end
+
+function M:Init()
+	if Minimap and not mini then
+		mini = canvas(Minimap)
+		mini:SetAllPoints(Minimap)
+		mini:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 5)
+	end
+	if not trail then
+		trail = canvas(UIParent)
+		trail:SetSize(TRAIL_SIZE, TRAIL_SIZE)
+		trail:SetPoint("CENTER", UIParent, "CENTER", 0, 40)
+		trail:SetFrameStrata("BACKGROUND")
+		trail:EnableMouse(false)
+	end
+	local driver = CreateFrame("Frame")
+	driver:SetScript("OnUpdate", function() M:Draw() end)
+end

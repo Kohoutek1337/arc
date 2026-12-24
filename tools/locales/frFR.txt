@@ -8,18 +8,13 @@ Commande inconnue. Tapez /rally pour l'aide.
 Version %s
 ARC en est encore à ses débuts. Les premières spéciales arrivent bientôt.
 %s nécessite au moins %d portes.
-Angle : %d°
 Annuler
-Fermer le circuit
 Éditeur fermé sans enregistrer.
-Terminer en spéciale
-Terminer en sprint
 Portes : %d
 Aucune spéciale pour l'instant. Créez-en une avec /rally edit.
 Trajectoire : %d m
 Enregistrée : %s (%s, %d portes).
 Éditeur de spéciale
-Largeur : %d m
 Votre position n'est pas disponible ici.
 Vos spéciales :
 créer une nouvelle spéciale
@@ -27,4 +22,59 @@ lister vos spéciales
 Nouveau checkpoint
 Annuler le checkpoint
 Impossible en combat.
-Placez-vous à la porte, face au sens de passage. Molette : largeur. Clic milieu : placer.
+%d portes. Continuez, ou enregistrez ci-dessous : la porte %d est l'arrivée.
+%d m de large
+(retour à la porte 1)
+Checkpoint %d
+Une fois, de la porte 1 à la dernière. Au moins 2 portes.
+Porte %d placée.
+Seulement des portes, sans trajectoire : chacun trouve son chemin. Au moins 2 portes.
+Allez au départ et cliquez sur Placer la porte de départ.
+Tours : de la dernière porte jusqu'à la porte 1. Au moins 3 portes.
+Clic milieu : place la porte ici. Molette : largeur.
+Molette sur la carte : zoom
+Molette : largeur   ·   CLIC MILIEU : placer la porte
+Pas encore placée !
+Supprime la dernière porte placée et la trajectoire depuis.
+Enregistrer la spéciale – la dernière porte placée est l'arrivée :
+Placer la porte de départ
+Nom de la spéciale
+Porte de départ placée.
+Porte de départ
+Départ placé. Parcourez le tracé jusqu'à la porte suivante, puis Nouveau checkpoint.
+Annuler la porte
+%d m
+%s : passez la porte de départ pour lancer le chrono.
+/rally race pour recourir
+Meilleur : %s
+Checkpoint %d sur %d
+Supprimer
+Dessin dans le monde
+FINISH
+Champ de vision : %s
+Arrivée
+Arrivée ! %s (%s)%s
+GO!
+Allez à la porte de départ
+Tour %d/%d
+NEW BEST
+Nouveau record !
+Suivant : ARRIVÉE
+Suivant : porte %d
+Courir
+Course arrêtée.
+Trajectoire sur la minicarte
+Maj-clic sur Supprimer pour supprimer %s.
+Spéciales
+Cette spéciale est sur un autre continent.
+Déplacement trop grand d'un coup (téléportation ou écran de chargement) : la course est terminée.
+dessin dans le monde activé ou non
+champ de vision du dessin dans le monde, s'il est décalé
+du jeu
+portes
+pas encore de temps
+désactivé
+activé
+choisir une spéciale et la courir
+trajectoire sur la minicarte activée ou non
+arrêter la course

@@ -4,7 +4,7 @@
 
 Rally racing across Azeroth for **WoW: Forever**: run timed stages through forests, mines and mob camps, chase your ghost, earn up to three stars per stage and win the cup in every zone.
 
-> **Status: early development.** Version 0.0.2 has the foundation and the Stage Editor. The first playable cup, the **Northshire Mini Cup** for level 1 characters, comes next.
+> **Status: early development.** Version 0.1.0 is the first playable test build: make your own stages with the editor and race them. The first official cup, the **Northshire Mini Cup** for level 1 characters, comes next.
 
 ## Install
 - **CurseForge:** search for *ARC – Azeroth Rally Championship* in the CurseForge app.
@@ -16,6 +16,11 @@ Rally racing across Azeroth for **WoW: Forever**: run timed stages through fores
 | `/rally` | help |
 | `/rally version` | show the version |
 | `/rally trail` | switch Trail View on or off |
+| `/rally race` | pick a stage and race it |
+| `/rally stop` | stop the race |
+| `/rally world` | drawing in the world on or off |
+| `/rally minimap` | racing line on the minimap on or off |
+| `/rally fov 90` | field of view for the world drawing, if it sits off (`/rally fov` = from the game) |
 | `/rally edit` | Stage Editor: set gates, finish as Circuit, Sprint or Special Stage |
 | `/rally stages` | list your stages |
 

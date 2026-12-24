@@ -8,18 +8,13 @@ Comando sconosciuto. Scrivi /rally per l'aiuto.
 Versione %s
 ARC è ancora agli inizi. Le prime prove speciali sono in arrivo.
 %s richiede almeno %d porte.
-Angolo: %d°
 Annulla
-Chiudi circuito
 Editor chiuso senza salvare.
-Termina come speciale
-Termina come sprint
 Porte: %d
 Ancora nessuna prova. Creane una con /rally edit.
 Traiettoria: %d m
 Salvata: %s (%s, %d porte).
 Editor di prove
-Larghezza: %d m
 La tua posizione non è disponibile qui.
 Le tue prove:
 crea una nuova prova
@@ -27,4 +22,59 @@ elenca le tue prove
 Nuovo checkpoint
 Annulla checkpoint
 Non possibile in combattimento.
-Mettiti sulla porta guardando nel senso di passaggio. Rotellina: larghezza. Clic centrale: piazza.
+%d porte. Continua, o salva qui sotto: la porta %d è l'arrivo.
+%d m di larghezza
+(ritorno alla porta 1)
+Checkpoint %d
+Una volta, dalla porta 1 all'ultima. Almeno 2 porte.
+Porta %d piazzata.
+Solo porte, nessuna traiettoria: ognuno trova la sua strada. Almeno 2 porte.
+Vai alla partenza e clicca Piazza porta di partenza.
+Giri: dall'ultima porta di nuovo attraverso la porta 1. Almeno 3 porte.
+Clic centrale: piazza la porta qui. Rotellina: larghezza.
+Rotellina sulla mappa: zoom
+Rotellina: larghezza   ·   CLIC CENTRALE: piazza la porta
+Non ancora piazzata!
+Rimuove l'ultima porta piazzata e la traiettoria da allora.
+Salva la prova – l'ultima porta piazzata è l'arrivo:
+Piazza porta di partenza
+Nome della prova
+Porta di partenza piazzata.
+Porta di partenza
+Partenza piazzata. Percorri il tracciato fino alla porta successiva, poi Nuovo checkpoint.
+Annulla porta
+%d m
+%s: attraversa la porta di partenza per far partire il tempo.
+/rally race per correre di nuovo
+Migliore: %s
+Checkpoint %d di %d
+Elimina
+Disegno nel mondo
+FINISH
+Campo visivo: %s
+Arrivo
+Arrivo! %s (%s)%s
+GO!
+Vai alla porta di partenza
+Giro %d/%d
+NEW BEST
+Nuovo record!
+Prossimo: ARRIVO
+Prossimo: porta %d
+Corri
+Gara interrotta.
+Traiettoria sulla minimappa
+Maiusc-clic su Elimina per eliminare %s.
+Prove
+Questa prova è su un altro continente.
+Spostamento troppo grande in un colpo (teletrasporto o caricamento): la corsa è finita.
+disegno nel mondo sì o no
+campo visivo del disegno nel mondo, se è spostato
+dal gioco
+porte
+nessun tempo
+disattivato
+attivo
+scegli una prova e corrila
+traiettoria sulla minimappa sì o no
+interrompi la gara

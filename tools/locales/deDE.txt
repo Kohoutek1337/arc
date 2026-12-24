@@ -8,18 +8,13 @@ Unbekannter Befehl. Gib /rally ein, um die Hilfe zu sehen.
 Version %s
 ARC ist noch ganz am Anfang. Die ersten Stages sind unterwegs.
 %s braucht mindestens %d Tore.
-Winkel: %d°
 Abbrechen
-Rundkurs schließen
 Editor ohne Speichern geschlossen.
-Als Special Stage beenden
-Als Sprint beenden
 Tore: %d
 Noch keine Stages. Lege mit /rally edit eine an.
 Ideallinie: %d m
 Gespeichert: %s (%s, %d Tore).
 Stage-Editor
-Breite: %d m
 Deine Position ist hier nicht verfügbar.
 Deine Stages:
 neue Stage anlegen
@@ -27,4 +22,59 @@ deine Stages auflisten
 Neuer Checkpoint
 Checkpoint abbrechen
 Im Kampf nicht möglich.
-Stell dich ans Tor und schau in Laufrichtung. Mausrad: Breite. Mittlere Maustaste: setzen.
+%d Tore. Weiterlaufen oder unten speichern: Tor %d ist das Ziel.
+%d m breit
+(zurück zu Tor 1)
+Checkpoint %d
+Einmal von Tor 1 bis zum letzten Tor. Mindestens 2 Tore.
+Tor %d gesetzt.
+Nur Tore, keine Ideallinie: Spieler finden ihren eigenen Weg. Mindestens 2 Tore.
+Geh zum Start und klicke auf Starttor setzen.
+Runden: vom letzten Tor zurück durch Tor 1. Mindestens 3 Tore.
+Mittlere Maustaste setzt das Tor hier. Mausrad: Breite.
+Mausrad über der Karte: Zoom
+Mausrad: Breite   ·   MITTLERE MAUSTASTE: Tor setzen
+Noch nicht gesetzt!
+Entfernt das zuletzt gesetzte Tor und die Ideallinie seitdem.
+Stage speichern – das zuletzt gesetzte Tor ist das Ziel:
+Starttor setzen
+Name der Stage
+Starttor gesetzt.
+Starttor
+Start steht. Lauf die Strecke bis zum nächsten Tor, dann Neuer Checkpoint.
+Letztes Tor zurück
+%d m
+%s: Lauf durch das Starttor, dann läuft die Uhr.
+/rally race für ein neues Rennen
+Bestzeit: %s
+Checkpoint %d von %d
+Löschen
+Zeichnen in der Welt
+FINISH
+Sichtfeld: %s
+Ziel
+Ziel! %s (%s)%s
+GO!
+Geh zum Starttor
+Runde %d/%d
+NEW BEST
+Neue Bestzeit!
+Nächstes: ZIEL
+Nächstes: Tor %d
+Rennen
+Rennen abgebrochen.
+Ideallinie auf der Minimap
+Shift-Klick auf Löschen, um %s zu löschen.
+Stages
+Diese Stage liegt auf einem anderen Kontinent.
+Du bist auf einmal zu weit gesprungen (Teleport oder Ladebildschirm): der Lauf ist beendet.
+Zeichnen in der Welt an oder aus
+Sichtfeld für das Zeichnen in der Welt, falls es verrutscht
+vom Spiel
+Tore
+noch keine Zeit
+aus
+an
+Stage auswählen und Rennen fahren
+Ideallinie auf der Minimap an oder aus
+Rennen abbrechen

@@ -8,18 +8,13 @@ Unknown command. Type /rally for help.
 Version %s
 ARC is still in early development. The first stages are on their way.
 %s needs at least %d gates.
-Angle: %d°
 Cancel
-Close circuit
 Editor closed without saving.
-Finish special stage
-Finish sprint
 Gates: %d
 No stages yet. Create one with /rally edit.
 Racing line: %d yd
 Saved: %s (%s, %d gates).
 Stage Editor
-Width: %d yd
 Your position is not available here.
 Your stages:
 create a new stage
@@ -27,4 +22,59 @@ list your stages
 New checkpoint
 Cancel checkpoint
 Not possible in combat.
-Stand where the gate goes and face the way through. Mouse wheel: width. Middle click: set.
+%d gates. Keep going, or save below: gate %d is the finish.
+%d yd wide
+(back to gate 1)
+Checkpoint %d
+From gate 1 to the last gate, once. At least 2 gates.
+Gate %d set.
+Gates only, no racing line: players find their own way. At least 2 gates.
+Go to the start and click Set start gate.
+Laps: from the last gate back through gate 1. At least 3 gates.
+Middle click sets the gate here. Mouse wheel: width.
+Mouse wheel over the map: zoom
+Mouse wheel: width   ·   MIDDLE CLICK: set the gate
+Not set yet!
+Removes the last gate you set, and the racing line since then.
+Save the stage - the last gate you set is the finish:
+Set start gate
+Stage name
+Start gate set.
+Start gate
+Start is set. Walk the route to the next gate, then New checkpoint.
+Undo last gate
+%d yd
+%s: run through the start gate to start the clock.
+/rally race to race again
+Best: %s
+Checkpoint %d of %d
+Delete
+Drawing in the world
+FINISH
+Field of view: %s
+Finish
+Finish! %s (%s)%s
+GO!
+Go to the start gate
+Lap %d/%d
+NEW BEST
+New best time!
+Next: FINISH
+Next: gate %d
+Race
+Race stopped.
+Racing line on the minimap
+Shift-click Delete to delete %s.
+Stages
+This stage is on another continent.
+You moved too far at once (teleport or loading screen): the run is over.
+drawing in the world on or off
+field of view for the drawing in the world, if it sits off
+from the game
+gates
+no time yet
+off
+on
+pick a stage and race it
+racing line on the minimap on or off
+stop the race

@@ -8,18 +8,13 @@ Comando desconhecido. Digite /rally para ver a ajuda.
 Versão %s
 ARC ainda está no começo. As primeiras etapas estão a caminho.
 %s precisa de pelo menos %d portões.
-Ângulo: %d°
 Cancelar
-Fechar circuito
 Editor fechado sem salvar.
-Terminar como especial
-Terminar como sprint
 Portões: %d
 Ainda não há etapas. Crie uma com /rally edit.
 Linha ideal: %d m
 Salva: %s (%s, %d portões).
 Editor de etapas
-Largura: %d m
 Sua posição não está disponível aqui.
 Suas etapas:
 criar uma nova etapa
@@ -27,4 +22,59 @@ listar suas etapas
 Novo checkpoint
 Cancelar checkpoint
 Não é possível em combate.
-Fique no portão olhando para onde vai passar. Roda do mouse: largura. Clique do meio: colocar.
+%d portões. Continue, ou salve abaixo: o portão %d é a chegada.
+%d m de largura
+(volta ao portão 1)
+Checkpoint %d
+Uma vez, do portão 1 ao último. Pelo menos 2 portões.
+Portão %d colocado.
+Só portões, sem linha ideal: cada um acha o próprio caminho. Pelo menos 2 portões.
+Vá até a largada e clique em Colocar portão de largada.
+Voltas: do último portão de volta pelo portão 1. Pelo menos 3 portões.
+Clique do meio: coloca o portão aqui. Roda: largura.
+Roda sobre o mapa: zoom
+Roda: largura   ·   CLIQUE DO MEIO: colocar o portão
+Ainda não colocado!
+Remove o último portão colocado e a linha ideal desde então.
+Salvar a etapa – o último portão colocado é a chegada:
+Colocar portão de largada
+Nome da etapa
+Portão de largada colocado.
+Portão de largada
+Largada pronta. Percorra o trajeto até o próximo portão e clique em Novo checkpoint.
+Desfazer portão
+%d m
+%s: passe pelo portão de largada para iniciar o tempo.
+/rally race para correr de novo
+Melhor: %s
+Checkpoint %d de %d
+Excluir
+Desenho no mundo
+FINISH
+Campo de visão: %s
+Chegada
+Chegada! %s (%s)%s
+GO!
+Vá ao portão de largada
+Volta %d/%d
+NEW BEST
+Novo recorde!
+Próximo: CHEGADA
+Próximo: portão %d
+Correr
+Corrida interrompida.
+Linha ideal no minimapa
+Shift-clique em Excluir para excluir %s.
+Etapas
+Esta etapa fica em outro continente.
+Você se moveu longe demais de uma vez (teleporte ou tela de carregamento): a corrida acabou.
+desenho no mundo ligado ou desligado
+campo de visão do desenho no mundo, se estiver deslocado
+do jogo
+portões
+sem tempo ainda
+desligado
+ligado
+escolher uma etapa e correr
+linha ideal no minimapa ligada ou desligada
+parar a corrida

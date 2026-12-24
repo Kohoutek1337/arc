@@ -43,6 +43,12 @@ function Widget:IsShown() return self.shown end
 function Widget:SetText(t) self.text = t end
 function Widget:GetText() return rawget(self, "text") or "" end
 function Widget:SetEnabled(on) self.enabled = on end
+function Widget:GetWidth() return rawget(self, "w") or 200 end
+function Widget:GetHeight() return rawget(self, "h") or 200 end
+function Widget:GetEffectiveScale() return 1 end
+function Widget:GetZoom() return 0 end
+function Widget:GetFrameLevel() return 1 end
+function Widget:SetSize(w, h) self.w, self.h = w, h end
 local function widget() return setmetatable({ events = {}, scripts = {}, shown = true }, Widget) end
 function Widget:CreateTexture() return widget() end
 function Widget:CreateFontString() return widget() end
@@ -54,12 +60,20 @@ function CreateFrame(kind, name)
     return f
 end
 UIParent = widget()
+UIParent.w, UIParent.h = 1920, 1080
+Minimap = widget()
+Minimap.w, Minimap.h = 140, 140
+GameTooltip = widget()
+function GetCVar(name) return nil end
+function IsIndoors() return false end
+function UnitCanAttack() return false end
+function UnitIsDead() return false end
 -- the player: position in yards (x north, y west), facing in radians
 PLAYER = { x = 0, y = 0, facing = 0, instance = 0 }
-function UnitPosition(unit) return PLAYER.y, PLAYER.x, 0, PLAYER.instance end
+function UnitPosition(unit) return PLAYER.x, PLAYER.y, 0, PLAYER.instance end
 function GetPlayerFacing() return PLAYER.facing end
-local clock = 1000
-function GetTime() clock = clock + 0.1; return clock end
+CLOCK = 1000
+function GetTime() return CLOCK end
 time = os.time
 function string.gmatch_compat() end
 function IsShiftKeyDown() return false end
@@ -107,13 +121,20 @@ def rally(lua, text):
 
 
 def walk(lua, ns, to_x, to_y, steps=20):
-    """walk in a straight line, the editor tracks as it would every 0.1 s"""
-    P = lua.globals().PLAYER
+    """walk in a straight line; every 0.1 s the addon looks where you are"""
+    g = lua.globals()
+    P = g.PLAYER
     fx, fy = P.x, P.y
     for i in range(1, steps + 1):
         P.x = fx + (to_x - fx) * i / steps
         P.y = fy + (to_y - fy) * i / steps
+        g.CLOCK = g.CLOCK + 0.1
         ns.Editor.Track(ns.Editor)
+        hud = ns.Race.hud
+        if hud and hud.shown:
+            hud.scripts.OnUpdate(hud)
+        ns.Minimap.Draw(ns.Minimap)
+        ns.World.Draw(ns.World)
 
 
 def place(lua, ns, width_steps=0):
@@ -202,6 +223,91 @@ def editor(lua, ns):
     assert not E.active and not E.placing and g.OVERRIDES.BUTTON3 is None
 
 
+def race(lua, ns):
+    import math
+    g = lua.globals()
+    R = ns.Race
+    P = g.PLAYER
+    stage = lua.eval("""{ id = "t1", name = "Test Loop", type = "circuit", laps = 2, format = 2, instance = 0,
+        gates = { { x = 0, y = 0, angle = 0, width = 10 }, { x = 40, y = 20, angle = math.pi / 2, width = 10 },
+                  { x = 0, y = 40, angle = math.pi, width = 10 } },
+        line = { { 0, 0 }, { 40, 0 }, { 40, 40 }, { 0, 40 }, { 0, 0 } } }""")
+    g.ARC_DB.stages.t1 = stage
+    seq = R.Sequence(stage)
+    assert list(seq.values()) == [1, 2, 3, 1, 2, 3, 1], list(seq.values())
+    # the right way through a gate counts, the wrong way and beside it do not
+    g1 = stage.gates[1]
+    assert R.Crossed(g1, -1, 0, 1, 0)
+    assert not R.Crossed(g1, 1, 0, -1, 0)
+    assert not R.Crossed(g1, -1, 8, 1, 8)
+
+    def run(steps_per_leg):
+        P.x, P.y, P.facing = -5, 0, 0
+        R.Start(R, stage)
+        assert R.state == "approach"
+        walk(lua, ns, -5, 3, 3)   # wandering around before the start: the clock does not run
+        walk(lua, ns, -5, 0, 3)
+        assert R.state == "approach"
+        walk(lua, ns, 5, 0, 4)
+        assert R.state == "running", R.state
+        assert ns.World.drawn > 20, ns.World.drawn  # gates, chevrons and ghost on screen
+        for _ in range(2):
+            for (x, y) in [(40, 0), (40, 40), (-5, 40), (-5, 0), (5, 0)]:
+                walk(lua, ns, x, y, steps_per_leg)
+        assert R.state == "finished", (R.state, R.next)
+        return R.result
+
+    first = run(10)
+    assert first.newBest and first.delta is None
+    rec = g.ARC_DB.runs.t1
+    assert len(rec.best.splits) == 6 and len(rec.best.ghost) > 10
+    second = run(8)  # faster
+    assert second.newBest and second.delta < 0, second.delta
+    third = run(12)  # slower: the best stays
+    assert not third.newBest and third.delta > 0
+    assert g.ARC_DB.runs.t1.count == 3
+    # the ghost is where the best run was
+    R.best = g.ARC_DB.runs.t1.best
+    gx, gy = R.GhostAt(R, 0)
+    assert abs(gx - 1) < 3 and abs(gy) < 1, (gx, gy)
+    # leaving by teleport ends the run
+    P.x, P.y = -5, 0
+    R.Start(R, stage)
+    walk(lua, ns, 5, 0, 4)
+    P.x = 500
+    g.CLOCK = g.CLOCK + 0.1
+    R.Update(R)
+    assert R.state is None
+    # time formats
+    assert g.ARC_DB and ns.FormatTime(83.46) == "1:23.4" and ns.FormatTime(5.05) == "0:05.0"
+    assert ns.FormatDelta(-0.64)[0] == "-0.6" and ns.FormatDelta(1.8)[0] == "+1.8"
+    # the list and the commands
+    rally(lua, "race")
+    assert ns.Race.list.shown
+    rally(lua, "stop")
+    rally(lua, "world")
+    assert g.ARC_DB.settings.world is False
+    rally(lua, "world")
+    rally(lua, "fov 75")
+    assert g.ARC_DB.settings.fov == 75
+    rally(lua, "fov")
+    assert g.ARC_DB.settings.fov is None
+    rally(lua, "trail")
+    walk(lua, ns, 0, 0, 2)  # Trail View draws
+
+
+def projection(lua, ns):
+    """a point straight ahead of the camera lands in the middle of the screen, left is left"""
+    import math
+    W = ns.World
+    x, y, d = W.project(10, 0, 1.8, 0, 0, 0, 0, 1000)
+    assert abs(x) < 1e-6 and abs(y) < 1e-6 and d > 10
+    x, y, _ = W.project(10, 5, 0, 0, 0, 0, 0, 1000)    # 5 yards west = left, on the ground = low
+    assert x < 0 and y < 0
+    x, y, _ = W.project(0, 10, 1.8, 0, 0, math.pi / 2, 0, 1000)  # camera looking west
+    assert abs(x) < 1e-6
+
+
 def main():
     lua, ns = start()
     g = lua.globals()
@@ -223,6 +329,8 @@ def main():
     assert "/rally" in g._printed()
 
     editor(lua, ns)
+    race(lua, ns)
+    projection(lua, ns)
 
     # saved data from an earlier session is kept, missing parts are added
     lua, _ = start('ARC_DB = { settings = { trailView = true }, runs = { x = 1 } }')

@@ -1,5 +1,24 @@
 # ARC Changelog
 
+## 0.1.0
+
+First playable test build: make a stage, race it, beat your ghost.
+
+### Added
+- **Racing** (`/rally race`): pick a stage from the list, go to the start gate and run through it – the clock starts. Gates only count when you run through them the right way, between the posts. Circuits run 2 laps and finish back at gate 1.
+- **Race display** at the top: time, lap, next gate with distance and an arrow, split times in green (faster) or red (slower) against your best. Drag it where you like; the X stops the race (or `/rally stop`).
+- **Best times and ghost**: your best run per stage is kept with its split times and a ghost. The ghost runs with you on the minimap, in Trail View and in the world.
+- **Drawn in the world**: the next two gates with posts, banner and checkered line, the stage name over the start, your running time floating over the next gate, the split for a moment at the gate you just passed, and the racing line ahead as chevrons – red when enemies are near. ARC uses the game's waypoint marker to find the camera and puts your own waypoint back after the race. The ground is taken as flat for now, so on slopes the drawing can sit a little off; `/rally fov` can help if it sits off everywhere. `/rally world` switches it off.
+- **Minimap**: racing line, gates (the next one green) and the ghost on your minimap while you race or edit. Follows zoom and "rotate minimap". `/rally minimap` switches it off.
+- **Trail View** (`/rally trail`): a see-through track in the middle of the screen that turns with you. Off at first.
+- Stage list with best times; Shift-click *Delete* removes a stage.
+
+### Changed
+- **Stage Editor**, much clearer: a *Stage name* field, a line that says what to do next, *Set start gate* / *New checkpoint* / *Undo last gate* buttons, numbered gates (S = start), and a save section that says the last gate is the finish, with a tooltip for each stage type.
+- While placing a gate a banner shows *Not set yet!*, its width as a bar and what to press; a sound and a chat line confirm each gate.
+- The editor preview shows the zone map behind the route and an arrow for you; mouse wheel over it zooms.
+- Fixed: the preview had north and west swapped (walking north looked like walking sideways). Stages saved with the first test build are fixed automatically.
+
 ## 0.0.2
 
 ### Added

@@ -8,18 +8,13 @@ Comando desconocido. Escribe /rally para ver la ayuda.
 Versión %s
 ARC está en una fase temprana. Las primeras etapas están en camino.
 %s necesita al menos %d puertas.
-Ángulo: %d°
 Cancelar
-Cerrar circuito
 Editor cerrado sin guardar.
-Terminar como especial
-Terminar como sprint
 Puertas: %d
 Aún no hay etapas. Crea una con /rally edit.
 Línea ideal: %d m
 Guardada: %s (%s, %d puertas).
 Editor de etapas
-Ancho: %d m
 Tu posición no está disponible aquí.
 Tus etapas:
 crear una etapa nueva
@@ -27,4 +22,59 @@ ver tus etapas
 Nuevo checkpoint
 Cancelar checkpoint
 No es posible en combate.
-Colócate en la puerta mirando hacia donde pasarás. Rueda: ancho. Clic central: colocar.
+%d puertas. Sigue, o guarda abajo: la puerta %d es la meta.
+%d m de ancho
+(vuelta a la puerta 1)
+Checkpoint %d
+Una vez, de la puerta 1 a la última. Al menos 2 puertas.
+Puerta %d colocada.
+Solo puertas, sin línea ideal: cada uno busca su camino. Al menos 2 puertas.
+Ve a la salida y pulsa Colocar puerta de salida.
+Vueltas: de la última puerta de vuelta por la puerta 1. Al menos 3 puertas.
+Clic central: coloca la puerta aquí. Rueda: ancho.
+Rueda sobre el mapa: zoom
+Rueda: ancho   ·   CLIC CENTRAL: colocar la puerta
+¡Aún no colocada!
+Quita la última puerta colocada y la línea ideal desde entonces.
+Guardar la etapa: la última puerta colocada es la meta:
+Colocar puerta de salida
+Nombre de la etapa
+Puerta de salida colocada.
+Puerta de salida
+Salida lista. Recorre la ruta hasta la siguiente puerta y pulsa Nuevo checkpoint.
+Deshacer puerta
+%d m
+%s: cruza la puerta de salida para poner el reloj en marcha.
+/rally race para correr otra vez
+Mejor: %s
+Checkpoint %d de %d
+Borrar
+Dibujo en el mundo
+FINISH
+Campo de visión: %s
+Meta
+¡Meta! %s (%s)%s
+GO!
+Ve a la puerta de salida
+Vuelta %d/%d
+NEW BEST
+¡Nuevo mejor tiempo!
+Siguiente: META
+Siguiente: puerta %d
+Correr
+Carrera detenida.
+Línea ideal en el minimapa
+Mayús-clic en Borrar para borrar %s.
+Etapas
+Esta etapa está en otro continente.
+Te has movido demasiado de golpe (teletransporte o pantalla de carga): la carrera ha terminado.
+dibujo en el mundo sí o no
+campo de visión del dibujo en el mundo, si se desplaza
+del juego
+puertas
+sin tiempo aún
+desactivado
+activado
+elegir una etapa y correrla
+línea ideal en el minimapa sí o no
+detener la carrera

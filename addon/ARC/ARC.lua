@@ -1,9 +1,9 @@
--- ARC 0.0.2
+-- ARC 0.1.0
 -- ARC - Azeroth Rally Championship. Core: saved data, settings and the /rally command.
 local ADDON, A = ...
 local T = A.T
 
-local VERSION = "0.0.2"
+local VERSION = "0.1.0"
 A.VERSION = VERSION
 
 -- Saved data. Account-wide: settings and every run. Per character: league and progress.
@@ -12,6 +12,8 @@ local DEFAULTS = {
 	version = DB_VERSION,
 	settings = {
 		trailView = false, -- Trail View starts off; players switch it on themselves
+		world = true,      -- gates and racing line drawn in the world
+		minimap = true,    -- racing line and gates on the minimap
 	},
 	stages = {}, -- stages you made with the editor, by id
 	runs = {}, -- runs and ghosts by stage id (later)
@@ -47,6 +49,11 @@ function A:SetTrailView(on)
 	say(on and T["Trail View is now on."] or T["Trail View is now off."])
 end
 
+function A:Toggle(key, name)
+	self.db.settings[key] = not self.db.settings[key]
+	say("%s: %s", name, self.db.settings[key] and T["on"] or T["off"])
+end
+
 -- Slash command ------------------------------------------------------------------------------
 
 local function help()
@@ -54,8 +61,13 @@ local function help()
 	print("  /rally - " .. T["show this help"])
 	print("  /rally version - " .. T["show the addon version"])
 	print("  /rally trail - " .. T["switch Trail View on or off"])
+	print("  /rally race - " .. T["pick a stage and race it"])
+	print("  /rally stop - " .. T["stop the race"])
 	print("  /rally edit - " .. T["create a new stage"])
 	print("  /rally stages - " .. T["list your stages"])
+	print("  /rally world - " .. T["drawing in the world on or off"])
+	print("  /rally minimap - " .. T["racing line on the minimap on or off"])
+	print("  /rally fov 90 - " .. T["field of view for the drawing in the world, if it sits off"])
 	print("  " .. T["ARC is still in early development. The first stages are on their way."])
 end
 
@@ -66,13 +78,22 @@ local COMMANDS = {
 	trail = function() A:SetTrailView(not A.db.settings.trailView) end,
 	edit = function() A.Editor:Start() end,
 	stages = function() A.Editor:List() end,
+	race = function() A.Race:ShowList() end,
+	stop = function() A.Race:Stop() end,
+	world = function() A:Toggle("world", T["Drawing in the world"]) end,
+	minimap = function() A:Toggle("minimap", T["Racing line on the minimap"]) end,
+	fov = function(arg)
+		local v = tonumber(arg)
+		A.db.settings.fov = v and math.max(30, math.min(150, v)) or nil
+		say(T["Field of view: %s"], A.db.settings.fov and tostring(A.db.settings.fov) or T["from the game"])
+	end,
 }
 
 SLASH_ARC_RALLY1 = "/rally"
 SlashCmdList.ARC_RALLY = function(input)
-	local cmd = (input or ""):match("^%s*(%S*)"):lower()
-	local run = COMMANDS[cmd]
-	if run then run() else say(T["Unknown command. Type /rally for help."]) end
+	local cmd, arg = (input or ""):match("^%s*(%S*)%s*(.-)%s*$")
+	local run = COMMANDS[cmd:lower()]
+	if run then run(arg) else say(T["Unknown command. Type /rally for help."]) end
 end
 
 -- Key binding names (Bindings.xml)
@@ -93,6 +114,8 @@ frame:SetScript("OnEvent", function(self, event, name)
 		ARC_DB = fill(type(ARC_DB) == "table" and ARC_DB or {}, DEFAULTS)
 		ARC_CharDB = fill(type(ARC_CharDB) == "table" and ARC_CharDB or {}, CHAR_DEFAULTS)
 		A.db, A.char = ARC_DB, ARC_CharDB
+		A.Editor:Upgrade(A.db.stages)
+		A.Minimap:Init()
 		self:UnregisterEvent("ADDON_LOADED")
 	end
 end)
