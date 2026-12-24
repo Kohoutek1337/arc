@@ -1,5 +1,12 @@
 # ARC Changelog
 
+## 0.1.1
+
+### Added
+- **Stage card**: walk up to the start of a stage and a card opens with the stage, its gates, laps and length, your best time and a **Start** button. *Later* hides it until you walk away and come back.
+- **ARC menu** on the addon button next to the minimap (or `/rally menu`): race a stage, open the Stage Editor, and switch Trail View, the world drawing, the minimap line and the stage card on or off. No slash commands needed.
+- **Race again** button on the race display after the finish.
+
 ## 0.1.0
 
 First playable test build: make a stage, race it, beat your ghost.

@@ -2,7 +2,7 @@
 ## Title: |cffffd24aARC|r - Azeroth Rally Championship
 ## Notes: Rally racing across Azeroth: stages, ghosts, stars and cups in every zone.
 ## Author: Kohoutek1337
-## Version: 0.1.0
+## Version: 0.1.1
 ## SavedVariables: ARC_DB
 ## SavedVariablesPerCharacter: ARC_CharDB
 ## IconTexture: Interface\AddOns\ARC\Media\logo.tga
@@ -17,3 +17,4 @@ Editor.lua
 Race.lua
 Minimap.lua
 World.lua
+Menu.lua

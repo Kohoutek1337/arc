@@ -45,7 +45,6 @@ Start is set. Walk the route to the next gate, then New checkpoint.
 Undo last gate
 %d yd
 %s: run through the start gate to start the clock.
-/rally race to race again
 Best: %s
 Checkpoint %d of %d
 Delete
@@ -78,3 +77,13 @@ on
 pick a stage and race it
 racing line on the minimap on or off
 stop the race
+Start
+Later
+%d laps
+Your best: %s
+No time yet - set the first one!
+Race a stage
+Stage card at the start
+the ARC menu (also on the addon button by the minimap)
+Race again
+Run back to the start, or:

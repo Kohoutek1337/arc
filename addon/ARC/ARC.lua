@@ -1,9 +1,9 @@
--- ARC 0.1.0
+-- ARC 0.1.1
 -- ARC - Azeroth Rally Championship. Core: saved data, settings and the /rally command.
 local ADDON, A = ...
 local T = A.T
 
-local VERSION = "0.1.0"
+local VERSION = "0.1.1"
 A.VERSION = VERSION
 
 -- Saved data. Account-wide: settings and every run. Per character: league and progress.
@@ -61,6 +61,7 @@ local function help()
 	print("  /rally - " .. T["show this help"])
 	print("  /rally version - " .. T["show the addon version"])
 	print("  /rally trail - " .. T["switch Trail View on or off"])
+	print("  /rally menu - " .. T["the ARC menu (also on the addon button by the minimap)"])
 	print("  /rally race - " .. T["pick a stage and race it"])
 	print("  /rally stop - " .. T["stop the race"])
 	print("  /rally edit - " .. T["create a new stage"])
@@ -79,6 +80,7 @@ local COMMANDS = {
 	edit = function() A.Editor:Start() end,
 	stages = function() A.Editor:List() end,
 	race = function() A.Race:ShowList() end,
+	menu = function() A.Menu:ShowMenu() end,
 	stop = function() A.Race:Stop() end,
 	world = function() A:Toggle("world", T["Drawing in the world"]) end,
 	minimap = function() A:Toggle("minimap", T["Racing line on the minimap"]) end,
@@ -102,7 +104,7 @@ BINDING_NAME_ARC_NEW_GATE = T["Stage Editor"] .. ": " .. T["New checkpoint"]
 
 -- Addon compartment (the addon button next to the minimap)
 function ARC_OnAddonCompartmentClick()
-	help()
+	A.Menu:ShowMenu()
 end
 
 -- Start --------------------------------------------------------------------------------------
@@ -116,6 +118,7 @@ frame:SetScript("OnEvent", function(self, event, name)
 		A.db, A.char = ARC_DB, ARC_CharDB
 		A.Editor:Upgrade(A.db.stages)
 		A.Minimap:Init()
+		A.Menu:Init()
 		self:UnregisterEvent("ADDON_LOADED")
 	end
 end)

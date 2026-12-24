@@ -45,7 +45,6 @@ Salida lista. Recorre la ruta hasta la siguiente puerta y pulsa Nuevo checkpoint
 Deshacer puerta
 %d m
 %s: cruza la puerta de salida para poner el reloj en marcha.
-/rally race para correr otra vez
 Mejor: %s
 Checkpoint %d de %d
 Borrar
@@ -78,3 +77,13 @@ activado
 elegir una etapa y correrla
 línea ideal en el minimapa sí o no
 detener la carrera
+Salida
+Más tarde
+%d vueltas
+Tu mejor tiempo: %s
+Aún sin tiempo: ¡marca el primero!
+Correr una etapa
+Tarjeta de etapa en la salida
+el menú de ARC (también en el botón de addons junto al minimapa)
+Otra vez
+Vuelve a la salida, o:

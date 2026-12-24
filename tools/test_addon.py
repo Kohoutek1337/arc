@@ -296,6 +296,36 @@ def race(lua, ns):
     walk(lua, ns, 0, 0, 2)  # Trail View draws
 
 
+def card(lua, ns):
+    """near the start of a stage a card opens; Start begins the race; no slash command needed"""
+    g = lua.globals()
+    U, R = ns.Menu, ns.Race
+    P = g.PLAYER
+    R.Stop(R, True)
+    P.x, P.y = 300, 300
+    U.CheckNearby(U)
+    assert not (U.card and U.card.shown)
+    P.x, P.y = -10, 0   # 10 yards from the start of the test loop
+    U.CheckNearby(U)
+    assert U.card.shown and U.card.stage.gates[1].x == 0  # the nearest start (several stages start here)
+    U.card.later.scripts.OnClick()
+    U.CheckNearby(U)
+    assert not U.card.shown, "Later: the card stays away until you leave"
+    P.x, P.y = 300, 300
+    U.CheckNearby(U)
+    P.x, P.y = -10, 0
+    U.CheckNearby(U)
+    assert U.card.shown
+    U.card.start.scripts.OnClick()
+    assert R.state == "approach" and not U.card.shown
+    U.CheckNearby(U)
+    assert not U.card.shown, "no card while racing"
+    R.Stop(R, True)
+    g.ARC_OnAddonCompartmentClick()
+    assert U.menu.shown
+    U.menu.checks[1].scripts.OnClick(U.menu.checks[1])
+
+
 def projection(lua, ns):
     """a point straight ahead of the camera lands in the middle of the screen, left is left"""
     import math
@@ -326,10 +356,11 @@ def main():
     out = rally(lua, "nonsense")
     assert "/rally" in out, out
     g.ARC_OnAddonCompartmentClick()
-    assert "/rally" in g._printed()
+    assert ns.Menu.menu.shown, "the addon button opens the ARC menu"
 
     editor(lua, ns)
     race(lua, ns)
+    card(lua, ns)
     projection(lua, ns)
 
     # saved data from an earlier session is kept, missing parts are added

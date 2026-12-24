@@ -45,7 +45,6 @@ Partenza piazzata. Percorri il tracciato fino alla porta successiva, poi Nuovo c
 Annulla porta
 %d m
 %s: attraversa la porta di partenza per far partire il tempo.
-/rally race per correre di nuovo
 Migliore: %s
 Checkpoint %d di %d
 Elimina
@@ -78,3 +77,13 @@ attivo
 scegli una prova e corrila
 traiettoria sulla minimappa sì o no
 interrompi la gara
+Via
+Più tardi
+%d giri
+Il tuo record: %s
+Nessun tempo – fai il primo!
+Corri una prova
+Scheda della prova alla partenza
+il menu ARC (anche dal pulsante addon vicino alla minimappa)
+Di nuovo
+Torna alla partenza, oppure:

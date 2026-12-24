@@ -45,7 +45,6 @@ Start steht. Lauf die Strecke bis zum nächsten Tor, dann Neuer Checkpoint.
 Letztes Tor zurück
 %d m
 %s: Lauf durch das Starttor, dann läuft die Uhr.
-/rally race für ein neues Rennen
 Bestzeit: %s
 Checkpoint %d von %d
 Löschen
@@ -78,3 +77,13 @@ an
 Stage auswählen und Rennen fahren
 Ideallinie auf der Minimap an oder aus
 Rennen abbrechen
+Start
+Später
+%d Runden
+Deine Bestzeit: %s
+Noch keine Zeit – setz die erste!
+Stage fahren
+Stage-Karte am Start
+das ARC-Menü (auch über den Addon-Knopf an der Minimap)
+Nochmal
+Lauf zurück zum Start, oder:

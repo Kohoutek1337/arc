@@ -45,7 +45,6 @@ Départ placé. Parcourez le tracé jusqu'à la porte suivante, puis Nouveau che
 Annuler la porte
 %d m
 %s : passez la porte de départ pour lancer le chrono.
-/rally race pour recourir
 Meilleur : %s
 Checkpoint %d sur %d
 Supprimer
@@ -78,3 +77,13 @@ activé
 choisir une spéciale et la courir
 trajectoire sur la minicarte activée ou non
 arrêter la course
+Départ
+Plus tard
+%d tours
+Votre record : %s
+Pas encore de temps – signez le premier !
+Courir une spéciale
+Carte de spéciale au départ
+le menu ARC (aussi via le bouton d'addons près de la minicarte)
+Recommencer
+Retournez au départ, ou :

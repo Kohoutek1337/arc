@@ -247,6 +247,12 @@ function R:ShowHUD()
 		local stop = CreateFrame("Button", nil, h, "UIPanelCloseButton")
 		stop:SetPoint("TOPRIGHT", 2, 2)
 		stop:SetScript("OnClick", function() R:Stop() end)
+		h.again = CreateFrame("Button", nil, h, "UIPanelButtonTemplate")
+		h.again:SetSize(130, 22)
+		h.again:SetPoint("TOP", h, "BOTTOM", 0, -4)
+		h.again:SetText(T["Race again"])
+		h.again:SetScript("OnClick", function() local s = R.stage; R:Stop(true); R:Start(s) end)
+		h.again:Hide()
 		h.flash = label(UIParent, "GameFontNormalHuge")
 		h.flash:SetPoint("CENTER", UIParent, "CENTER", 0, 160)
 		h.flash:Hide()
@@ -310,11 +316,14 @@ function R:UpdateHUD()
 		h.delta:SetText(d)
 		h.delta:SetTextColor(c[1], c[2], c[3])
 		h.status:SetText(self.result.newBest and T["New best time!"] or T["Finish"])
-		h.next:SetText(T["/rally race to race again"])
+		h.next:SetText(T["Run back to the start, or:"])
+		h.again:Show()
 		for _, l in ipairs(h.arrow) do l:Hide() end
 		if now - (self.finishedAt or now) > 20 then self:Stop(true) end
 		return
-	elseif split and now - split.at < 4 then
+	end
+	h.again:Hide()
+	if split and now - split.at < 4 then
 		local d, c = A.FormatDelta(split.delta)
 		h.delta:SetText(d)
 		h.delta:SetTextColor(c[1], c[2], c[3])

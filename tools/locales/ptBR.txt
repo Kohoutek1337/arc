@@ -45,7 +45,6 @@ Largada pronta. Percorra o trajeto até o próximo portão e clique em Novo chec
 Desfazer portão
 %d m
 %s: passe pelo portão de largada para iniciar o tempo.
-/rally race para correr de novo
 Melhor: %s
 Checkpoint %d de %d
 Excluir
@@ -78,3 +77,13 @@ ligado
 escolher uma etapa e correr
 linha ideal no minimapa ligada ou desligada
 parar a corrida
+Largar
+Depois
+%d voltas
+Seu recorde: %s
+Ainda sem tempo – marque o primeiro!
+Correr uma etapa
+Cartão da etapa na largada
+o menu do ARC (também no botão de addons junto ao minimapa)
+De novo
+Volte à largada, ou:
