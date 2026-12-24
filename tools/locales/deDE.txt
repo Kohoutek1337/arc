@@ -7,3 +7,25 @@ Trail View ist jetzt aus.
 Unbekannter Befehl. Gib /rally ein, um die Hilfe zu sehen.
 Version %s
 ARC ist noch ganz am Anfang. Die ersten Stages sind unterwegs.
+%s braucht mindestens %d Tore.
+Winkel: %d°
+Abbrechen
+Rundkurs schließen
+Editor ohne Speichern geschlossen.
+Als Special Stage beenden
+Als Sprint beenden
+Tore: %d
+Noch keine Stages. Lege mit /rally edit eine an.
+Ideallinie: %d m
+Gespeichert: %s (%s, %d Tore).
+Tor setzen
+Stage-Editor
+Tor nach links drehen
+Tor nach rechts drehen
+Rückgängig
+Hinlaufen, Tor drehen, dann setzen.
+Breite: %d m
+Deine Position ist hier nicht verfügbar.
+Deine Stages:
+neue Stage anlegen
+deine Stages auflisten

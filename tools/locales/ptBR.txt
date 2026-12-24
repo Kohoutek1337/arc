@@ -7,3 +7,25 @@ O Trail View está desligado.
 Comando desconhecido. Digite /rally para ver a ajuda.
 Versão %s
 ARC ainda está no começo. As primeiras etapas estão a caminho.
+%s precisa de pelo menos %d portões.
+Ângulo: %d°
+Cancelar
+Fechar circuito
+Editor fechado sem salvar.
+Terminar como especial
+Terminar como sprint
+Portões: %d
+Ainda não há etapas. Crie uma com /rally edit.
+Linha ideal: %d m
+Salva: %s (%s, %d portões).
+Colocar portão
+Editor de etapas
+Girar portão para a esquerda
+Girar portão para a direita
+Desfazer
+Vá até o local, gire o portão e coloque-o.
+Largura: %d m
+Sua posição não está disponível aqui.
+Suas etapas:
+criar uma nova etapa
+listar suas etapas

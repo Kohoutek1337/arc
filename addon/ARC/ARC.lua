@@ -1,9 +1,9 @@
--- ARC 0.0.1
+-- ARC 0.0.2
 -- ARC - Azeroth Rally Championship. Core: saved data, settings and the /rally command.
 local ADDON, A = ...
 local T = A.T
 
-local VERSION = "0.0.1"
+local VERSION = "0.0.2"
 A.VERSION = VERSION
 
 -- Saved data. Account-wide: settings and every run. Per character: league and progress.
@@ -13,6 +13,7 @@ local DEFAULTS = {
 	settings = {
 		trailView = false, -- Trail View starts off; players switch it on themselves
 	},
+	stages = {}, -- stages you made with the editor, by id
 	runs = {}, -- runs and ghosts by stage id (later)
 }
 local CHAR_DEFAULTS = {
@@ -53,6 +54,8 @@ local function help()
 	print("  /rally - " .. T["show this help"])
 	print("  /rally version - " .. T["show the addon version"])
 	print("  /rally trail - " .. T["switch Trail View on or off"])
+	print("  /rally edit - " .. T["create a new stage"])
+	print("  /rally stages - " .. T["list your stages"])
 	print("  " .. T["ARC is still in early development. The first stages are on their way."])
 end
 
@@ -61,6 +64,8 @@ local COMMANDS = {
 	help = help,
 	version = function() say(T["Version %s"], VERSION) end,
 	trail = function() A:SetTrailView(not A.db.settings.trailView) end,
+	edit = function() A.Editor:Start() end,
+	stages = function() A.Editor:List() end,
 }
 
 SLASH_ARC_RALLY1 = "/rally"
@@ -69,6 +74,12 @@ SlashCmdList.ARC_RALLY = function(input)
 	local run = COMMANDS[cmd]
 	if run then run() else say(T["Unknown command. Type /rally for help."]) end
 end
+
+-- Key binding names (Bindings.xml)
+BINDING_HEADER_ARC = "ARC - Azeroth Rally Championship"
+BINDING_NAME_ARC_SET_GATE = T["Stage Editor"] .. ": " .. T["Set gate"]
+BINDING_NAME_ARC_TURN_LEFT = T["Stage Editor"] .. ": " .. T["Turn gate left"]
+BINDING_NAME_ARC_TURN_RIGHT = T["Stage Editor"] .. ": " .. T["Turn gate right"]
 
 -- Addon compartment (the addon button next to the minimap)
 function ARC_OnAddonCompartmentClick()

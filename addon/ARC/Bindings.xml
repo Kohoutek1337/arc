@@ -1,0 +1,11 @@
+<Bindings>
+	<Binding name="ARC_SET_GATE" header="ARC" category="ADDONS">
+		ARC_Editor_SetGate()
+	</Binding>
+	<Binding name="ARC_TURN_LEFT" category="ADDONS">
+		ARC_Editor_TurnLeft()
+	</Binding>
+	<Binding name="ARC_TURN_RIGHT" category="ADDONS">
+		ARC_Editor_TurnRight()
+	</Binding>
+</Bindings>
