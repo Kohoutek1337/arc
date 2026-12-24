@@ -1,5 +1,7 @@
--- ARC stage editor: walk to a spot, turn the gate, set it. The way you walk between gates
--- becomes the racing line. Finish as Circuit (closes back to gate 1), Sprint or Special Stage.
+-- ARC stage editor. New checkpoint: the gate stands where you stand, across the way you face
+-- (you run through it the way you look). Mouse wheel sets its width, both sides alike; middle
+-- click sets it. The way you walk between gates becomes the racing line. Finish as Circuit
+-- (closes back to gate 1), Sprint or Special Stage.
 --
 -- World coordinates: UnitPosition gives (y, x) in yards; x points north, y points west.
 -- Gate angle = direction of travel through the gate, like GetPlayerFacing: 0 = north,
@@ -12,8 +14,6 @@ A.Editor = E
 
 local GATE_WIDTH = 10        -- yards, default
 local MIN_WIDTH, MAX_WIDTH = 4, 40
-local STEP = math.rad(5)     -- one turn step; with Shift 1 degree
-local FINE = math.rad(1)
 local LINE_STEP = 2          -- record a racing line point every 2 yards
 local MIN_GATES = { circuit = 3, sprint = 2, special = 2 }
 local TYPE_NAME = { circuit = "Circuit", sprint = "Sprint", special = "Special Stage" }
@@ -63,12 +63,13 @@ function E:Start()
 	self.gates = {}
 	self.line = {}
 	self.width = GATE_WIDTH
-	self.turn = nil -- nil: the gate follows the way you face; a number: turned by hand
+	self.placing = false
 	self:ShowPanel()
 	self:Refresh()
 end
 
 function E:Stop()
+	self:EndPlacing()
 	self.active = false
 	if self.panel then self.panel:Hide() end
 end
@@ -77,25 +78,58 @@ end
 function E:Preview()
 	local x, y = position()
 	if not x then return end
-	local angle = self.turn or facing() or 0
+	local angle = facing() or 0
 	return { x = x, y = y, angle = wrap(angle), width = self.width }
 end
 
-function E:Turn(direction, fine)
-	if not self.active then return end
-	local base = self.turn or facing() or 0
-	self.turn = wrap(base + direction * (fine and FINE or STEP))
+-- New checkpoint: while placing, the mouse wheel sets the width and the middle mouse button
+-- sets the gate. Override bindings only last while placing; left and right mouse stay as they are.
+local holder -- owner of the override bindings
+local function hiddenButton(name, onClick)
+	local b = CreateFrame("Button", name, UIParent)
+	b:Hide()
+	b:SetScript("OnClick", onClick)
+	return b
+end
+
+function E:BeginPlacing()
+	if not self.active or self.placing then return end
+	if InCombatLockdown and InCombatLockdown() then
+		A.say(T["Not possible in combat."])
+		return
+	end
+	if not holder then
+		holder = CreateFrame("Frame", nil, UIParent)
+		hiddenButton("ARC_GateSet", function() E:SetGate() end)
+		hiddenButton("ARC_GateWider", function() E:Widen(1) end)
+		hiddenButton("ARC_GateNarrower", function() E:Widen(-1) end)
+	end
+	SetOverrideBindingClick(holder, true, "BUTTON3", "ARC_GateSet")
+	SetOverrideBindingClick(holder, true, "MOUSEWHEELUP", "ARC_GateWider")
+	SetOverrideBindingClick(holder, true, "MOUSEWHEELDOWN", "ARC_GateNarrower")
+	self.placing = true
 	self:Refresh()
+end
+
+function E:EndPlacing()
+	if holder and not (InCombatLockdown and InCombatLockdown()) then
+		ClearOverrideBindings(holder)
+	end
+	self.placing = false
+end
+
+function E:TogglePlacing()
+	if self.placing then self:EndPlacing(); self:Refresh() else self:BeginPlacing() end
 end
 
 function E:Widen(direction)
 	if not self.active then return end
-	self.width = math.max(MIN_WIDTH, math.min(MAX_WIDTH, self.width + direction * 2))
+	self.width = math.max(MIN_WIDTH, math.min(MAX_WIDTH, self.width + direction))
 	self:Refresh()
 end
 
 function E:SetGate()
-	if not self.active then return end
+	if not self.active or not self.placing then return end
 	local g = self:Preview()
 	if not g then return end
 	g.x = math.floor(g.x * 10 + 0.5) / 10
@@ -103,7 +137,7 @@ function E:SetGate()
 	g.angle = math.floor(g.angle * 1000 + 0.5) / 1000
 	table.insert(self.gates, g)
 	table.insert(self.line, { g.x, g.y, #self.gates }) -- third value: this point is a gate
-	self.turn = nil
+	self:EndPlacing()
 	self:Refresh()
 end
 
@@ -176,10 +210,8 @@ function E:Cancel()
 	A.say(T["Editor closed without saving."])
 end
 
--- Key bindings (Bindings.xml)
-function ARC_Editor_SetGate() E:SetGate() end
-function ARC_Editor_TurnLeft() E:Turn(1, IsShiftKeyDown and IsShiftKeyDown()) end
-function ARC_Editor_TurnRight() E:Turn(-1, IsShiftKeyDown and IsShiftKeyDown()) end
+-- Key binding (Bindings.xml): start a new checkpoint without clicking the panel
+function ARC_Editor_NewGate() E:TogglePlacing() end
 
 -- Panel --------------------------------------------------------------------------------------
 
@@ -229,7 +261,7 @@ function E:ShowPanel()
 	hint:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
 	hint:SetWidth(MAP)
 	hint:SetJustifyH("LEFT")
-	hint:SetText(T["Walk to a spot, turn the gate, then set it."])
+	hint:SetText(T["Stand where the gate goes and face the way through. Mouse wheel: width. Middle click: set."])
 
 	local name = CreateFrame("EditBox", nil, p, "InputBoxTemplate")
 	name:SetSize(MAP - 6, 20)
@@ -244,10 +276,6 @@ function E:ShowPanel()
 	local map = CreateFrame("Frame", nil, p)
 	map:SetSize(MAP, MAP)
 	map:SetPoint("TOP", 0, -78)
-	map:EnableMouseWheel(true)
-	map:SetScript("OnMouseWheel", function(_, delta)
-		if IsControlKeyDown and IsControlKeyDown() then E:Widen(delta) else E:Turn(delta, IsShiftKeyDown and IsShiftKeyDown()) end
-	end)
 	local mbg = map:CreateTexture(nil, "BACKGROUND")
 	mbg:SetAllPoints()
 	mbg:SetColorTexture(0, 0, 0, 0.35)
@@ -260,18 +288,14 @@ function E:ShowPanel()
 	info:SetJustifyH("LEFT")
 	p.info = info
 
-	local left = button(p, "<", 30, function() E:Turn(1, IsShiftKeyDown and IsShiftKeyDown()) end)
-	left:SetPoint("TOPLEFT", info, "BOTTOMLEFT", 0, -6)
-	local set = button(p, T["Set gate"], MAP - 98, function() E:SetGate() end)
-	set:SetPoint("LEFT", left, "RIGHT", 4, 0)
-	local right = button(p, ">", 30, function() E:Turn(-1, IsShiftKeyDown and IsShiftKeyDown()) end)
-	right:SetPoint("LEFT", set, "RIGHT", 4, 0)
-	local undo = button(p, T["Undo"], 30, function() E:Undo() end)
-	undo:SetPoint("LEFT", right, "RIGHT", 4, 0)
-	undo:SetText("x")
+	local new = button(p, T["New checkpoint"], MAP - 34, function() E:TogglePlacing() end)
+	new:SetPoint("TOPLEFT", info, "BOTTOMLEFT", 0, -6)
+	p.new = new
+	local undo = button(p, "x", 30, function() E:Undo() end)
+	undo:SetPoint("LEFT", new, "RIGHT", 4, 0)
 
 	local circuit = button(p, T["Close circuit"], MAP, function() E:Finish("circuit") end)
-	circuit:SetPoint("TOPLEFT", left, "BOTTOMLEFT", 0, -8)
+	circuit:SetPoint("TOPLEFT", new, "BOTTOMLEFT", 0, -8)
 	local sprint = button(p, T["Finish sprint"], MAP / 2 - 2, function() E:Finish("sprint") end)
 	sprint:SetPoint("TOPLEFT", circuit, "BOTTOMLEFT", 0, -4)
 	local special = button(p, T["Finish special stage"], MAP / 2 - 2, function() E:Finish("special") end)
@@ -345,13 +369,17 @@ function E:Refresh()
 	for i, g in ipairs(self.gates) do
 		gate(g, i == 1 and WHITE or YELLOW, 1)
 	end
-	gate(preview, YELLOW, 0.45 + 0.35 * math.abs(math.sin(GetTime() * 4)))
+	if self.placing then gate(preview, YELLOW, 0.45 + 0.35 * math.abs(math.sin(GetTime() * 4))) end
+	-- you: a small arrow in the middle
+	local fx, fy = math.cos(preview.angle) * 3, math.sin(preview.angle) * 3
+	draw(preview.x - fx, preview.y - fy, preview.x + fx, preview.y + fy, WHITE, 0.9, 2)
 	for i = n + 1, #p.lines do p.lines[i]:Hide() end
 
 	local deg = math.floor(math.deg(preview.angle) + 0.5) % 360
 	p.info:SetText(T["Gates: %d"]:format(#self.gates) .. "   " .. T["Angle: %d°"]:format(deg)
-		.. (self.turn and "*" or "") .. "   " .. T["Width: %d yd"]:format(math.floor(self.width + 0.5))
+		.. "   " .. T["Width: %d yd"]:format(math.floor(self.width + 0.5))
 		.. "\n" .. T["Racing line: %d yd"]:format(math.floor(lineLength(self.line) + 0.5)))
+	p.new:SetText(self.placing and T["Cancel checkpoint"] or T["New checkpoint"])
 	p.circuit:SetEnabled(#self.gates >= MIN_GATES.circuit)
 	p.sprint:SetEnabled(#self.gates >= MIN_GATES.sprint)
 	p.special:SetEnabled(#self.gates >= MIN_GATES.special)

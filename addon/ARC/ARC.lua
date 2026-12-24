@@ -77,9 +77,7 @@ end
 
 -- Key binding names (Bindings.xml)
 BINDING_HEADER_ARC = "ARC - Azeroth Rally Championship"
-BINDING_NAME_ARC_SET_GATE = T["Stage Editor"] .. ": " .. T["Set gate"]
-BINDING_NAME_ARC_TURN_LEFT = T["Stage Editor"] .. ": " .. T["Turn gate left"]
-BINDING_NAME_ARC_TURN_RIGHT = T["Stage Editor"] .. ": " .. T["Turn gate right"]
+BINDING_NAME_ARC_NEW_GATE = T["Stage Editor"] .. ": " .. T["New checkpoint"]
 
 -- Addon compartment (the addon button next to the minimap)
 function ARC_OnAddonCompartmentClick()

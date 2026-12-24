@@ -18,14 +18,13 @@ Porte: %d
 Ancora nessuna prova. Creane una con /rally edit.
 Traiettoria: %d m
 Salvata: %s (%s, %d porte).
-Piazza porta
 Editor di prove
-Ruota porta a sinistra
-Ruota porta a destra
-Annulla ultima
-Vai sul posto, ruota la porta e piazzala.
 Larghezza: %d m
 La tua posizione non è disponibile qui.
 Le tue prove:
 crea una nuova prova
 elenca le tue prove
+Nuovo checkpoint
+Annulla checkpoint
+Non possibile in combattimento.
+Mettiti sulla porta guardando nel senso di passaggio. Rotellina: larghezza. Clic centrale: piazza.

@@ -18,14 +18,13 @@ Puertas: %d
 Aún no hay etapas. Crea una con /rally edit.
 Línea ideal: %d m
 Guardada: %s (%s, %d puertas).
-Colocar puerta
 Editor de etapas
-Girar puerta a la izquierda
-Girar puerta a la derecha
-Deshacer
-Ve al lugar, gira la puerta y colócala.
 Ancho: %d m
 Tu posición no está disponible aquí.
 Tus etapas:
 crear una etapa nueva
 ver tus etapas
+Nuevo checkpoint
+Cancelar checkpoint
+No es posible en combate.
+Colócate en la puerta mirando hacia donde pasarás. Rueda: ancho. Clic central: colocar.

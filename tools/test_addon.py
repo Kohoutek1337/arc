@@ -64,6 +64,11 @@ time = os.time
 function string.gmatch_compat() end
 function IsShiftKeyDown() return false end
 function IsControlKeyDown() return false end
+IN_COMBAT = false
+function InCombatLockdown() return IN_COMBAT end
+OVERRIDES = {}
+function SetOverrideBindingClick(owner, prio, key, button) OVERRIDES[key] = button end
+function ClearOverrideBindings(owner) OVERRIDES = {} end
 function _fire(event, ...)
     for _, f in ipairs(frames) do
         if f.events[event] and f.OnEvent then f.OnEvent(f, event, ...) end
@@ -111,33 +116,47 @@ def walk(lua, ns, to_x, to_y, steps=20):
         ns.Editor.Track(ns.Editor)
 
 
+def place(lua, ns, width_steps=0):
+    """New checkpoint, mouse wheel, middle click - the way a player does it"""
+    g = lua.globals()
+    E = ns.Editor
+    E.TogglePlacing(E)
+    assert E.placing
+    assert g.OVERRIDES.BUTTON3 == "ARC_GateSet" and g.OVERRIDES.MOUSEWHEELUP == "ARC_GateWider"
+    for _ in range(abs(width_steps)):
+        getattr(g, "ARC_GateWider" if width_steps > 0 else "ARC_GateNarrower").scripts.OnClick()
+    g.ARC_GateSet.scripts.OnClick()
+    assert not E.placing and g.OVERRIDES.BUTTON3 is None, "after setting, the mouse is back to normal"
+
+
 def editor(lua, ns):
-    import math
     g = lua.globals()
     E = ns.Editor
     P = g.PLAYER
     P.x, P.y, P.facing = 0, 0, 0
     rally(lua, "edit")
-    assert E.active
-    # the preview follows the way you face until you turn it by hand
+    assert E.active and not E.placing
+    E.SetGate(E)
+    assert len(E.gates) == 0, "middle click only sets a gate while placing"
+    # the gate stands across the way you face, and turns with you until it is set
+    E.TogglePlacing(E)
     P.facing = 1.0
     assert abs(E.Preview(E).angle - 1.0) < 1e-9
-    E.Turn(E, 1, False)
-    assert abs(E.Preview(E).angle - (1.0 + math.radians(5))) < 1e-9
-    P.facing = 2.0
-    assert abs(E.Preview(E).angle - (1.0 + math.radians(5))) < 1e-9, "a turned gate must stay turned"
-    E.SetGate(E)
-    assert E.turn is None, "after setting, the next gate follows the facing again"
+    E.TogglePlacing(E)  # cancel
+    assert not E.placing and g.OVERRIDES.BUTTON3 is None
+    place(lua, ns, width_steps=4)
+    assert E.gates[1].width == 14 and abs(E.gates[1].angle - 1.0) < 1e-3
     # not enough gates yet: nothing is saved
-    out = rally(lua, "")  # flush
+    g._printed()
     E.Finish(E, "circuit")
     assert "3" in g._printed() and E.active
     walk(lua, ns, 40, 0)
-    E.SetGate(E)
+    place(lua, ns, width_steps=-100)
+    assert E.gates[2].width == 4, "the width has a lower limit"
     walk(lua, ns, 40, 40)
-    E.SetGate(E)
+    place(lua, ns)
     walk(lua, ns, 60, 60)
-    E.SetGate(E)
+    place(lua, ns)
     E.Undo(E)  # the last gate and its line go away
     assert len(E.gates) == 3
     last = E.line[len(E.line)]
@@ -148,33 +167,39 @@ def editor(lua, ns):
     assert stage.type == "circuit" and len(stage.gates) == 3 and stage.laps == 2
     first, end = stage.line[1], stage.line[len(stage.line)]
     assert (end[1], end[2]) == (first[1], first[2]) == (0, 0), "a circuit closes back to gate 1"
-    # the racing line stops at the last gate: what was walked after it is not part of it
     assert ns.Editor.lineLength(stage.line) < 40 + 40 + 60, ns.Editor.lineLength(stage.line)
-    # special stage: gates only, no line
+    # in combat the mouse can't be taken over
     rally(lua, "edit")
-    E.SetGate(E)
+    g.IN_COMBAT = True
+    E.TogglePlacing(E)
+    assert not E.placing
+    msg = g._printed()
+    assert LOCALE != "enUS" or "combat" in msg.lower(), msg
+    g.IN_COMBAT = False
+    # special stage: gates only, no line
+    place(lua, ns)
     walk(lua, ns, 30, 0)
-    E.SetGate(E)
+    place(lua, ns)
     sp = E.Finish(E, "special")
     assert sp.type == "special" and sp.line is None
     out = rally(lua, "stages")
     assert "Circuit" in out and "Special Stage" in out, out
-    # sprint with a name from the panel
+    # sprint with a name from the panel; closing the editor while placing frees the mouse
     rally(lua, "edit")
     E.panel.name.SetText(E.panel.name, "  Abbey Sprint ")
-    E.SetGate(E)
+    place(lua, ns)
     walk(lua, ns, 0, 50)
-    E.SetGate(E)
+    place(lua, ns)
     spr = E.Finish(E, "sprint")
     assert spr.name == "Abbey Sprint" and len(spr.line) >= 2
-    # the panel draws without errors
     rally(lua, "edit")
-    E.SetGate(E)
+    place(lua, ns)
     walk(lua, ns, 10, 10)
+    E.TogglePlacing(E)
     E.Refresh(E)
     E.panel.scripts.OnUpdate(E.panel, 0.2)
     E.Cancel(E)
-    assert not E.active
+    assert not E.active and not E.placing and g.OVERRIDES.BUTTON3 is None
 
 
 def main():

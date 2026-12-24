@@ -18,14 +18,13 @@ Tore: %d
 Noch keine Stages. Lege mit /rally edit eine an.
 Ideallinie: %d m
 Gespeichert: %s (%s, %d Tore).
-Tor setzen
 Stage-Editor
-Tor nach links drehen
-Tor nach rechts drehen
-Rückgängig
-Hinlaufen, Tor drehen, dann setzen.
 Breite: %d m
 Deine Position ist hier nicht verfügbar.
 Deine Stages:
 neue Stage anlegen
 deine Stages auflisten
+Neuer Checkpoint
+Checkpoint abbrechen
+Im Kampf nicht möglich.
+Stell dich ans Tor und schau in Laufrichtung. Mausrad: Breite. Mittlere Maustaste: setzen.

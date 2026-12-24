@@ -18,14 +18,13 @@ Portes : %d
 Aucune spéciale pour l'instant. Créez-en une avec /rally edit.
 Trajectoire : %d m
 Enregistrée : %s (%s, %d portes).
-Placer la porte
 Éditeur de spéciale
-Tourner la porte à gauche
-Tourner la porte à droite
-Annuler la dernière
-Allez sur place, tournez la porte, puis placez-la.
 Largeur : %d m
 Votre position n'est pas disponible ici.
 Vos spéciales :
 créer une nouvelle spéciale
 lister vos spéciales
+Nouveau checkpoint
+Annuler le checkpoint
+Impossible en combat.
+Placez-vous à la porte, face au sens de passage. Molette : largeur. Clic milieu : placer.

@@ -18,14 +18,13 @@ Gates: %d
 No stages yet. Create one with /rally edit.
 Racing line: %d yd
 Saved: %s (%s, %d gates).
-Set gate
 Stage Editor
-Turn gate left
-Turn gate right
-Undo
-Walk to a spot, turn the gate, then set it.
 Width: %d yd
 Your position is not available here.
 Your stages:
 create a new stage
 list your stages
+New checkpoint
+Cancel checkpoint
+Not possible in combat.
+Stand where the gate goes and face the way through. Mouse wheel: width. Middle click: set.

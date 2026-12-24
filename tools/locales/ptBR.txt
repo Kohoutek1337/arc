@@ -18,14 +18,13 @@ Portões: %d
 Ainda não há etapas. Crie uma com /rally edit.
 Linha ideal: %d m
 Salva: %s (%s, %d portões).
-Colocar portão
 Editor de etapas
-Girar portão para a esquerda
-Girar portão para a direita
-Desfazer
-Vá até o local, gire o portão e coloque-o.
 Largura: %d m
 Sua posição não está disponível aqui.
 Suas etapas:
 criar uma nova etapa
 listar suas etapas
+Novo checkpoint
+Cancelar checkpoint
+Não é possível em combate.
+Fique no portão olhando para onde vai passar. Roda do mouse: largura. Clique do meio: colocar.
