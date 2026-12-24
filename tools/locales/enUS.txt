@@ -1,0 +1,9 @@
+Commands:
+show this help
+show the addon version
+switch Trail View on or off
+Trail View is now on.
+Trail View is now off.
+Unknown command. Type /rally for help.
+Version %s
+ARC is still in early development. The first stages are on their way.

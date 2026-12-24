@@ -1,0 +1,9 @@
+Comandi:
+mostra questo aiuto
+mostra la versione dell'addon
+attiva o disattiva il Trail View
+Il Trail View è attivo.
+Il Trail View è disattivato.
+Comando sconosciuto. Scrivi /rally per l'aiuto.
+Versione %s
+ARC è ancora agli inizi. Le prime prove speciali sono in arrivo.

@@ -1,0 +1,18 @@
+name: CurseForge game versions
+
+# Lists CurseForge's WoW game version ids (only needed to set the CF_GAME_VERSIONS variable by hand).
+on:
+  workflow_dispatch:
+    inputs:
+      filter:
+        description: Only show names containing this text (e.g. 1.60 or Forever)
+        required: false
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+        run: python3 tools/curseforge_upload.py --list-versions "${{ inputs.filter }}"

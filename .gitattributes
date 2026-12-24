@@ -1,0 +1,5 @@
+*.tga binary
+*.exe binary
+*.lua text eol=lf
+*.c text eol=lf
+*.sh text eol=lf

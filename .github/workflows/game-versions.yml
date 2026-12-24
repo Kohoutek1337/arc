@@ -1,0 +1,12 @@
+# Shows which WoW Forever builds Blizzard's patch servers announce (live and test realm).
+name: Game versions
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 tools/game_versions.py --show
+      - run: python3 tools/game_versions.py --check

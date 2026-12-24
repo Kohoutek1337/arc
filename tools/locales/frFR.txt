@@ -1,0 +1,9 @@
+Commandes :
+afficher cette aide
+afficher la version de l'addon
+activer ou désactiver le Trail View
+Le Trail View est activé.
+Le Trail View est désactivé.
+Commande inconnue. Tapez /rally pour l'aide.
+Version %s
+ARC en est encore à ses débuts. Les premières spéciales arrivent bientôt.

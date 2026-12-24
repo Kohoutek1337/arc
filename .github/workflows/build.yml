@@ -1,0 +1,31 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  addon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Game version in the TOC
+        run: python3 tools/game_versions.py --check
+      - name: Translations up to date
+        run: |
+          python3 tools/locales.py
+          git diff --exit-code addon/ARC/Locales.lua || (echo "::error::Locales.lua is out of date: run python3 tools/locales.py" && exit 1)
+      - name: Addon tests (WoW stand-in)
+        run: |
+          pip install lupa
+          for loc in enUS deDE frFR esES esMX itIT ptBR ruRU; do
+            ARC_LOCALE=$loc python3 tools/test_addon.py
+          done
+      - name: Package
+        run: python3 tools/package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARC-build-${{ github.sha }}
+          path: dist/

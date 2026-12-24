@@ -1,0 +1,38 @@
+<p align="center"><img src="brand/arc-icon-400.png" width="200" alt="ARC – Azeroth Rally Championship"></p>
+
+# ARC – Azeroth Rally Championship
+
+Rally racing across Azeroth for **WoW: Forever**: run timed stages through forests, mines and mob camps, chase your ghost, earn up to three stars per stage and win the cup in every zone.
+
+> **Status: early development.** Version 0.0.1 is only the foundation (settings and the `/rally` command). The first playable cup, the **Northshire Mini Cup** for level 1 characters, comes next.
+
+## Install
+- **CurseForge:** search for *ARC – Azeroth Rally Championship* in the CurseForge app.
+- **By hand:** download `v.X.Y.Z-ARC.zip` from [Releases](https://github.com/kohoutek1337/arc/releases) and unpack the `ARC` folder into `World of Warcraft/_forever_/Interface/AddOns/`.
+
+## Commands
+| Command | What it does |
+| --- | --- |
+| `/rally` | help |
+| `/rally version` | show the version |
+| `/rally trail` | switch Trail View on or off |
+
+## Planned
+Stages (Circuit, Sprint, Special Stage), cups per zone, championships and lore trophies · stars and points · leagues (Pure, Class, Open, Tauren) with a run log · racing line and checkpoints drawn in the world · Trail View overlay · ghosts shared between ARC players · validated runs and online leaderboards · Stage of the Week.
+
+## Languages
+English, Deutsch, Français, Español, Italiano, Português, Русский. Texts live in `tools/locales/*.txt`; run `python3 tools/locales.py` after editing them.
+
+## Development
+- `python3 tools/test_addon.py` – loads the addon in a WoW stand-in (`pip install lupa`)
+- `python3 tools/package.py` – builds `dist/v.X.Y.Z-ARC.zip`
+- `python3 tools/game_versions.py --check` – does the TOC cover the live game (and the test realm)?
+
+### Release
+1. Set the version: `python3 tools/set_version.py 0.1.0` and add a `## 0.1.0` section to `CHANGELOG.md`.
+2. Push a tag `v0.1.0` (or run the *Release* workflow). It tests, builds, makes the GitHub release and uploads to CurseForge.
+
+CurseForge setup: repository secret `CF_API_KEY` (a CurseForge API token). The project id 1899871 is built in; a repository variable `CF_PROJECT_ID` overrides it.
+
+## License
+[MIT](LICENSE). Free, open source, no ads, no accounts, no data collection.

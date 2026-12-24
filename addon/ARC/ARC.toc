@@ -1,0 +1,15 @@
+## Interface: 16001, 16002
+## Title: |cffffd24aARC|r - Azeroth Rally Championship
+## Notes: Rally racing across Azeroth: stages, ghosts, stars and cups in every zone.
+## Author: Kohoutek1337
+## Version: 0.0.1
+## SavedVariables: ARC_DB
+## SavedVariablesPerCharacter: ARC_CharDB
+## IconTexture: Interface\AddOns\ARC\Media\logo.tga
+## AddonCompartmentFunc: ARC_OnAddonCompartmentClick
+## X-Curse-Project-ID: 1899871
+## X-License: MIT
+## X-Website: https://github.com/kohoutek1337/arc
+
+Locales.lua
+ARC.lua

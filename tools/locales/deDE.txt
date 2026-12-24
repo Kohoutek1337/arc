@@ -1,0 +1,9 @@
+Befehle:
+diese Hilfe anzeigen
+Addon-Version anzeigen
+Trail View ein- oder ausschalten
+Trail View ist jetzt an.
+Trail View ist jetzt aus.
+Unbekannter Befehl. Gib /rally ein, um die Hilfe zu sehen.
+Version %s
+ARC ist noch ganz am Anfang. Die ersten Stages sind unterwegs.

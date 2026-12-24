@@ -1,0 +1,72 @@
+name: Release
+
+# Start it from the Actions tab ("Run workflow"), or push a tag like v0.1.0.
+# The version always comes from the VERSION file.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      release_type:
+        description: Release type (CurseForge + GitHub pre-release flag)
+        type: choice
+        options: [beta, alpha, release]
+        default: beta
+      upload_curseforge:
+        description: Upload to CurseForge
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
+      CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID || '1899871' }}
+      CF_GAME_VERSIONS: ${{ vars.CF_GAME_VERSIONS }}
+      RELEASE_TYPE: ${{ inputs.release_type || vars.CF_RELEASE_TYPE || 'beta' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read version
+        id: v
+        run: echo "version=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
+
+      - name: Tag must match VERSION
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          if [ "${GITHUB_REF_NAME#v}" != "${{ steps.v.outputs.version }}" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match VERSION ${{ steps.v.outputs.version }}"
+            exit 1
+          fi
+
+      - name: Addon checks
+        run: |
+          python3 tools/game_versions.py --check
+          pip install lupa
+          for loc in enUS deDE frFR esES esMX itIT ptBR ruRU; do
+            ARC_LOCALE=$loc python3 tools/test_addon.py
+          done
+
+      - name: Package
+        run: python3 tools/package.py
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          PRE=""
+          if [ "$RELEASE_TYPE" != "release" ]; then PRE="--prerelease"; fi
+          gh release create "v$V" dist/*.zip dist/SHA256SUMS.txt \
+            --title "ARC $V$( [ "$RELEASE_TYPE" != release ] && echo " ($RELEASE_TYPE)" )" \
+            --notes-file dist/RELEASE_NOTES.md --target "$GITHUB_SHA" $PRE
+
+      - name: Upload to CurseForge
+        if: env.CF_API_KEY != '' && (github.event_name == 'push' || inputs.upload_curseforge)
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          python3 tools/curseforge_upload.py "dist/v.$V-ARC.zip" "$V" "$RELEASE_TYPE" dist/RELEASE_NOTES.md
