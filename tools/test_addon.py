@@ -66,6 +66,13 @@ Minimap.w, Minimap.h = 140, 140
 GameTooltip = widget()
 function GetCVar(name) return nil end
 function IsIndoors() return false end
+-- the game's waypoint marker: ARC draws the next gate around it
+NAV = { x = 1010, y = 640, shown = true }
+local navFrame = setmetatable({ events = {}, scripts = {} }, Widget)
+function navFrame:GetCenter() return NAV.x, NAV.y end
+function navFrame:IsShown() return NAV.shown end
+C_Navigation = { GetFrame = function() return navFrame end, WasClampedToScreen = function() return false end,
+    GetDistance = function() return 30 end }
 function UnitCanAttack() return false end
 function UnitIsDead() return false end
 -- the player: position in yards (x north, y west), facing in radians
@@ -250,7 +257,7 @@ def race(lua, ns):
         assert R.state == "approach"
         walk(lua, ns, 5, 0, 4)
         assert R.state == "running", R.state
-        assert ns.World.drawn > 20, ns.World.drawn  # gates, chevrons and ghost on screen
+        assert ns.World.drawn >= 10, ns.World.drawn  # the next gate is drawn at the marker
         for _ in range(2):
             for (x, y) in [(40, 0), (40, 40), (-5, 40), (-5, 0), (5, 0)]:
                 walk(lua, ns, x, y, steps_per_leg)
@@ -327,15 +334,23 @@ def card(lua, ns):
 
 
 def projection(lua, ns):
-    """a point straight ahead of the camera lands in the middle of the screen, left is left"""
-    import math
-    W = ns.World
-    x, y, d = W.project(10, 0, 1.8, 0, 0, 0, 0, 1000)
-    assert abs(x) < 1e-6 and abs(y) < 1e-6 and d > 10
-    x, y, _ = W.project(10, 5, 0, 0, 0, 0, 0, 1000)    # 5 yards west = left, on the ground = low
-    assert x < 0 and y < 0
-    x, y, _ = W.project(0, 10, 1.8, 0, 0, math.pi / 2, 0, 1000)  # camera looking west
-    assert abs(x) < 1e-6
+    """the gate stands on the waypoint marker, wherever the marker goes; hidden when it is off screen"""
+    g = lua.globals()
+    W, R = ns.World, ns.Race
+    P = g.PLAYER
+    P.x, P.y = -5, 0
+    R.Start(R, g.ARC_DB.stages.t1)
+    for nx, ny in [(1010, 640), (400, 300), (1500, 800)]:
+        g.NAV.x, g.NAV.y = nx, ny
+        W.Draw(W)
+        assert W.drawn >= 10
+        ax, ay = W.anchorOnScreen()
+        assert (ax, ay) == (nx - 960, ny - 540)
+    g.NAV.shown = False
+    W.Draw(W)
+    assert W.drawn == 0, "no marker on screen: nothing drawn"
+    g.NAV.shown = True
+    R.Stop(R, True)
 
 
 def main():

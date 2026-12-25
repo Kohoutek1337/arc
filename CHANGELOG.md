@@ -1,5 +1,11 @@
 # ARC Changelog
 
+## 0.1.2
+
+### Changed
+- **World drawing stays in place**: the next gate is now drawn right on the game's waypoint marker, which the game keeps at the gate's real spot however you turn the camera, zoom or walk. Posts, banner, checkered line, label and the floating time (or the split in green/red right after a gate) are sized by the distance.
+- The racing line chevrons and the ghost are no longer drawn in the world: they slid around when the camera moved. Both stay in Trail View and on the minimap.
+
 ## 0.1.1
 
 ### Added
