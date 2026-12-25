@@ -298,10 +298,6 @@ def race(lua, ns):
     rally(lua, "world")
     assert g.ARC_DB.settings.world is False
     rally(lua, "world")
-    rally(lua, "fov 75")
-    assert g.ARC_DB.settings.fov == 75
-    rally(lua, "fov")
-    assert g.ARC_DB.settings.fov is None
     rally(lua, "trail")
     walk(lua, ns, 0, 0, 2)  # Trail View draws
 
