@@ -46,20 +46,14 @@ Letztes Tor zurück
 %d m
 %s: Lauf durch das Starttor, dann läuft die Uhr.
 Bestzeit: %s
-Checkpoint %d von %d
 Löschen
 Zeichnen in der Welt
 FINISH
-Sichtfeld: %s
-Ziel
 Ziel! %s (%s)%s
 GO!
-Geh zum Starttor
 Runde %d/%d
 NEW BEST
 Neue Bestzeit!
-Nächstes: ZIEL
-Nächstes: Tor %d
 Rennen
 Rennen abgebrochen.
 Ideallinie auf der Minimap
@@ -68,8 +62,6 @@ Stages
 Diese Stage liegt auf einem anderen Kontinent.
 Du bist auf einmal zu weit gesprungen (Teleport oder Ladebildschirm): der Lauf ist beendet.
 Zeichnen in der Welt an oder aus
-Sichtfeld für das Zeichnen in der Welt, falls es verrutscht
-vom Spiel
 Tore
 noch keine Zeit
 aus
@@ -86,7 +78,14 @@ Stage fahren
 Stage-Karte am Start
 das ARC-Menü (auch über den Addon-Knopf an der Minimap)
 Nochmal
-Lauf zurück zum Start, oder:
 Ein anderes Addon nutzt die Kartenmarkierung: kein Zeichnen in der Welt.
 Hier kein Zeichnen in der Welt: %s
 Das Zeichnen am Boden verdanken wir der Kamera-Verfolgung von Drawcraft. Danke, Drawcraft!
+%d von %d Stages mit Zeit
+Bestzeit
+Klick: Stage-Karte
+Noch keine Stages auf dieser Karte.
+Zwischenzeit
+Stages auf der Karte
+Wegpunkt
+Wegpunkt gesetzt: Start von %s.

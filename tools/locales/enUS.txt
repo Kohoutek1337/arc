@@ -46,20 +46,14 @@ Undo last gate
 %d yd
 %s: run through the start gate to start the clock.
 Best: %s
-Checkpoint %d of %d
 Delete
 Drawing in the world
 FINISH
-Field of view: %s
-Finish
 Finish! %s (%s)%s
 GO!
-Go to the start gate
 Lap %d/%d
 NEW BEST
 New best time!
-Next: FINISH
-Next: gate %d
 Race
 Race stopped.
 Racing line on the minimap
@@ -68,8 +62,6 @@ Stages
 This stage is on another continent.
 You moved too far at once (teleport or loading screen): the run is over.
 drawing in the world on or off
-field of view for the drawing in the world, if it sits off
-from the game
 gates
 no time yet
 off
@@ -86,7 +78,14 @@ Race a stage
 Stage card at the start
 the ARC menu (also on the addon button by the minimap)
 Race again
-Run back to the start, or:
 Another addon is using the map marker: no drawing in the world.
 No drawing in the world here: %s
 Drawing on the ground thanks to Drawcraft's camera tracker. Thank you, Drawcraft!
+%d of %d stages with a time
+Best
+Click: stage card
+No stages on this map yet.
+Split
+Stages on the map
+Waypoint
+Waypoint set: start of %s.

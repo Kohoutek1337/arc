@@ -46,20 +46,14 @@ Annuler la porte
 %d m
 %s : passez la porte de départ pour lancer le chrono.
 Meilleur : %s
-Checkpoint %d sur %d
 Supprimer
 Dessin dans le monde
 FINISH
-Champ de vision : %s
-Arrivée
 Arrivée ! %s (%s)%s
 GO!
-Allez à la porte de départ
 Tour %d/%d
 NEW BEST
 Nouveau record !
-Suivant : ARRIVÉE
-Suivant : porte %d
 Courir
 Course arrêtée.
 Trajectoire sur la minicarte
@@ -68,8 +62,6 @@ Spéciales
 Cette spéciale est sur un autre continent.
 Déplacement trop grand d'un coup (téléportation ou écran de chargement) : la course est terminée.
 dessin dans le monde activé ou non
-champ de vision du dessin dans le monde, s'il est décalé
-du jeu
 portes
 pas encore de temps
 désactivé
@@ -86,7 +78,14 @@ Courir une spéciale
 Carte de spéciale au départ
 le menu ARC (aussi via le bouton d'addons près de la minicarte)
 Recommencer
-Retournez au départ, ou :
 Un autre addon utilise le marqueur de carte : pas de dessin dans le monde.
 Pas de dessin dans le monde ici : %s
 Le dessin au sol, on le doit au suivi de caméra de Drawcraft. Merci, Drawcraft !
+%d spéciales sur %d avec un temps
+Record
+Clic : carte de la spéciale
+Pas encore de spéciale sur cette carte.
+Intermédiaire
+Spéciales sur la carte
+Point de route
+Point de route placé : départ de %s.

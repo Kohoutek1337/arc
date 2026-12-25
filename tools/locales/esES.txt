@@ -46,20 +46,14 @@ Deshacer puerta
 %d m
 %s: cruza la puerta de salida para poner el reloj en marcha.
 Mejor: %s
-Checkpoint %d de %d
 Borrar
 Dibujo en el mundo
 FINISH
-Campo de visión: %s
-Meta
 ¡Meta! %s (%s)%s
 GO!
-Ve a la puerta de salida
 Vuelta %d/%d
 NEW BEST
 ¡Nuevo mejor tiempo!
-Siguiente: META
-Siguiente: puerta %d
 Correr
 Carrera detenida.
 Línea ideal en el minimapa
@@ -68,8 +62,6 @@ Etapas
 Esta etapa está en otro continente.
 Te has movido demasiado de golpe (teletransporte o pantalla de carga): la carrera ha terminado.
 dibujo en el mundo sí o no
-campo de visión del dibujo en el mundo, si se desplaza
-del juego
 puertas
 sin tiempo aún
 desactivado
@@ -86,7 +78,14 @@ Correr una etapa
 Tarjeta de etapa en la salida
 el menú de ARC (también en el botón de addons junto al minimapa)
 Otra vez
-Vuelve a la salida, o:
 Otro addon usa el marcador del mapa: sin dibujo en el mundo.
 Aquí no hay dibujo en el mundo: %s
 El dibujo en el suelo es gracias al seguimiento de cámara de Drawcraft. ¡Gracias, Drawcraft!
+%d de %d etapas con tiempo
+Mejor
+Clic: tarjeta de la etapa
+Aún no hay etapas en este mapa.
+Parcial
+Etapas en el mapa
+Punto de ruta
+Punto de ruta colocado: salida de %s.

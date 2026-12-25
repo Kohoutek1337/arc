@@ -13,6 +13,9 @@ The gates, racing line and ghost that ARC draws on the ground would not stand st
 - **CurseForge:** search for *ARC – Azeroth Rally Championship* in the CurseForge app.
 - **By hand:** download `v.X.Y.Z-ARC.zip` from [Releases](https://github.com/kohoutek1337/arc/releases) and unpack the `ARC` folder into `World of Warcraft/_forever_/Interface/AddOns/`.
 
+## Finding stages
+Open the world map: every stage has an ARC pin at its start, and the Cup panel on the right lists the stages of that map. Near a start, the stage card opens by itself. The ARC button next to the minimap opens the ARC menu.
+
 ## Commands
 | Command | What it does |
 | --- | --- |

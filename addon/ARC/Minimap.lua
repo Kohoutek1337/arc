@@ -154,13 +154,28 @@ function M:Draw()
 	-- minimap
 	if mini then
 		begin(mini)
-		if gates and px and s.minimap ~= false then
+		if px and s.minimap ~= false then
 			local zoom = Minimap:GetZoom() or 0
 			local yards = ((IsIndoors and IsIndoors()) and INDOOR or OUTDOOR)[zoom] or 466
 			local radius = Minimap:GetWidth() / 2
 			local k = radius / (yards / 2)
 			local rot = (GetCVar and GetCVar("rotateMinimap") == "1") and (GetPlayerFacing and GetPlayerFacing() or 0) or 0
-			drawTrack(mini, makeView(px, py, k, rot, radius - 2), gates, path, nextGate, gx, gy, k)
+			local view = makeView(px, py, k, rot, radius - 2)
+			if gates then
+				drawTrack(mini, view, gates, path, nextGate, gx, gy, k)
+			elseif A.db and A.db.stages then
+				-- not racing: the starts of stages nearby, as small yellow diamonds
+				local r = 4 / k
+				for _, st in pairs(A.db.stages) do
+					local g = st.gates and st.gates[1]
+					if g then
+						segment(mini, view, g.x - r, g.y, g.x, g.y + r, YELLOW, 1, 2.5)
+						segment(mini, view, g.x, g.y + r, g.x + r, g.y, YELLOW, 1, 2.5)
+						segment(mini, view, g.x + r, g.y, g.x, g.y - r, YELLOW, 1, 2.5)
+						segment(mini, view, g.x, g.y - r, g.x - r, g.y, YELLOW, 1, 2.5)
+					end
+				end
+			end
 		end
 		finish(mini)
 	end

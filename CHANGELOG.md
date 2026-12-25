@@ -1,5 +1,17 @@
 # ARC Changelog
 
+## 0.2.0
+
+### Added
+- **Stages on the world map**: every stage has a pin with the ARC logo at its start. Hover for name, type and best time; click for the stage card with **Start** and **Waypoint**. The selected stage's route is drawn on the map.
+- **Cup panel** at the right edge of the world map: the stages on the map you look at, with their best times and how many have a time. The tab folds it away – and the pins with it.
+- **Minimap**: when you are not racing, the starts of nearby stages show as small yellow diamonds.
+- **Waypoint** button on the stage card: puts the map waypoint on the start of the stage.
+- ARC menu: new **Stages on the map** button.
+
+### Changed
+- **New race display**, like the sketch: a yellow band with an arrow to the next gate, its name (START, CP 2, FINISH) and the distance; below it the road ahead turning with you (you are the red arrow, the ghost the white one, gates coloured by state); at the bottom your time, the whole course in small with you and the ghost, and your split or best time. The **-** button folds the road away for a compact display; the band turns green at the finish.
+
 ## 0.1.7
 
 ### Added

@@ -46,20 +46,14 @@ Desfazer portão
 %d m
 %s: passe pelo portão de largada para iniciar o tempo.
 Melhor: %s
-Checkpoint %d de %d
 Excluir
 Desenho no mundo
 FINISH
-Campo de visão: %s
-Chegada
 Chegada! %s (%s)%s
 GO!
-Vá ao portão de largada
 Volta %d/%d
 NEW BEST
 Novo recorde!
-Próximo: CHEGADA
-Próximo: portão %d
 Correr
 Corrida interrompida.
 Linha ideal no minimapa
@@ -68,8 +62,6 @@ Etapas
 Esta etapa fica em outro continente.
 Você se moveu longe demais de uma vez (teleporte ou tela de carregamento): a corrida acabou.
 desenho no mundo ligado ou desligado
-campo de visão do desenho no mundo, se estiver deslocado
-do jogo
 portões
 sem tempo ainda
 desligado
@@ -86,7 +78,14 @@ Correr uma etapa
 Cartão da etapa na largada
 o menu do ARC (também no botão de addons junto ao minimapa)
 De novo
-Volte à largada, ou:
 Outro addon está usando o marcador do mapa: sem desenho no mundo.
 Sem desenho no mundo aqui: %s
 O desenho no chão é graças ao rastreamento de câmera do Drawcraft. Obrigado, Drawcraft!
+%d de %d etapas com tempo
+Recorde
+Clique: cartão da etapa
+Ainda não há etapas neste mapa.
+Parcial
+Etapas no mapa
+Ponto de rota
+Ponto de rota definido: largada de %s.

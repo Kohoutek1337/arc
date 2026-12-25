@@ -1,9 +1,9 @@
--- ARC 0.1.7
+-- ARC 0.2.0
 -- ARC - Azeroth Rally Championship. Core: saved data, settings and the /rally command.
 local ADDON, A = ...
 local T = A.T
 
-local VERSION = "0.1.7"
+local VERSION = "0.2.0"
 A.VERSION = VERSION
 
 -- Saved data. Account-wide: settings and every run. Per character: league and progress.
@@ -106,6 +106,7 @@ end
 
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("ADDON_LOADED")
+frame:RegisterEvent("PLAYER_LOGIN")
 frame:SetScript("OnEvent", function(self, event, name)
 	if event == "ADDON_LOADED" and name == ADDON then
 		ARC_DB = fill(type(ARC_DB) == "table" and ARC_DB or {}, DEFAULTS)
@@ -114,6 +115,10 @@ frame:SetScript("OnEvent", function(self, event, name)
 		A.Editor:Upgrade(A.db.stages)
 		A.Minimap:Init()
 		A.Menu:Init()
-		self:UnregisterEvent("ADDON_LOADED")
+		A.Map:Init()
+	elseif event == "ADDON_LOADED" and name == "Blizzard_WorldMap" then
+		A.Map:Init() -- the world map may load later
+	elseif event == "PLAYER_LOGIN" and A.db then
+		A.Map:Init()
 	end
 end)

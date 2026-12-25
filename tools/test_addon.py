@@ -352,6 +352,58 @@ def heights(lua, ns):
     # (the projection adds the ground height difference)
 
 
+def worldmap(lua, ns):
+    """stages on the world map: a pin at the start, the Cup panel lists them, click opens the card"""
+    lua.execute("""
+        local function vec(a, b) return { GetXY = function() return a, b end } end
+        CreateVector2D = function(u, v) return { u = u, v = v } end
+        local L, R, T, B = 1535.4166, -1935.4166, -7939.583, -10254.166  -- Elwynn Forest
+        C_Map = {
+            GetBestMapForUnit = function() return 1429 end,
+            GetWorldPosFromMapPos = function(id, p) return 0, vec(T + (B - T) * p.v, L + (R - L) * p.u) end,
+            GetPlayerMapPosition = function(id, unit)
+                return vec((L - PLAYER.y) / (L - R), (T - PLAYER.x) / (T - B)) end,
+            GetMapInfo = function() return { name = "Elwynn Forest" } end,
+        }
+        WorldMapFrame = setmetatable({ events = {}, scripts = {}, shown = true }, getmetatable(UIParent))
+        WorldMapFrame.ScrollContainer = setmetatable({ events = {}, scripts = {}, shown = true }, getmetatable(UIParent))
+        WorldMapFrame.ScrollContainer.Child = setmetatable({ events = {}, scripts = {}, shown = true, w = 1000, h = 667 }, getmetatable(UIParent))
+        function WorldMapFrame:GetMapID() return 1429 end
+        function WorldMapFrame:GetCanvasScale() return 1 end
+    """)
+    g = lua.globals()
+    P = g.PLAYER
+    P.x, P.y = -8900, -100
+    g.ARC_DB.stages.ns1 = lua.eval("""{ id = "ns1", name = "Abbey Loop", type = "sprint", laps = 1, format = 2,
+        instance = 0, created = 1, gates = { { x = -8900, y = -100, angle = 0, width = 10 },
+        { x = -8860, y = -100, angle = 0, width = 10 } } }""")
+    M = ns.Map
+    u, v = M.ToMap(1429, -8900, -100)
+    assert 0.4 < u < 0.6 and 0.3 < v < 0.5, (u, v)
+    M.Init(M)
+    M.Refresh(M)
+    panel = g.ARC_MapPanel
+    assert panel.rows[1].stage.id == "ns1", "the Cup panel lists the stage on this map"
+    panel.rows[1].scripts.OnClick(panel.rows[1])
+    assert ns.Menu.card.shown and ns.Menu.card.stage.id == "ns1"
+    panel.tab.scripts.OnClick()
+    assert g.ARC_DB.settings.mapPanel is False, "folded"
+    M.Refresh(M)
+    panel.tab.scripts.OnClick()
+    # the HUD: road view and compact mode
+    R = ns.Race
+    P.x = -8905
+    R.Start(R, g.ARC_DB.stages.ns1)
+    walk(lua, ns, -8890, -100, 5)
+    R.hud.fold.scripts.OnClick()
+    assert g.ARC_DB.settings.compactHUD is True
+    walk(lua, ns, -8850, -100, 5)
+    assert R.state == "finished", R.state
+    R.hud.fold.scripts.OnClick()
+    R.Stop(R, True)
+    g.C_Map = None
+
+
 def projection(lua, ns):
     """Drawcraft's camera model: a point straight ahead lands in the middle, left is left"""
     import math
@@ -391,6 +443,7 @@ def main():
     card(lua, ns)
     projection(lua, ns)
     heights(lua, ns)
+    worldmap(lua, ns)
 
     # saved data from an earlier session is kept, missing parts are added
     lua, _ = start('ARC_DB = { settings = { trailView = true }, runs = { x = 1 } }')

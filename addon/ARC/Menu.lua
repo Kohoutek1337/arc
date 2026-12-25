@@ -51,12 +51,23 @@ end
 
 -- Stage card -----------------------------------------------------------------------------------
 
-function U:ShowCard(stage)
+-- a waypoint on the stage's start, so you can find it
+function U:Waypoint(stage)
+	local g = stage.gates[1]
+	local mapID = (WorldMapFrame and WorldMapFrame:IsShown() and WorldMapFrame:GetMapID())
+		or (C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player"))
+	local u, v = A.Map.ToMap(mapID, g.x, g.y)
+	if not u or not (C_Map and C_Map.SetUserWaypoint and UiMapPoint) then return end
+	C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(mapID, u, v))
+	if C_SuperTrack then C_SuperTrack.SetSuperTrackedUserWaypoint(true) end
+	A.say(T["Waypoint set: start of %s."], stage.name)
+end
+
+function U:ShowCard(stage, fromMap)
 	local c = self.card
 	if not c then
-		c = panel("ARC_StageCard", 300, 190)
+		c = panel("ARC_StageCard", 320, 190)
 		self.card = c
-		c:SetPoint("RIGHT", UIParent, "RIGHT", -120, 60)
 		c.kind = text(c, "GameFontNormalSmall")
 		c.kind:SetPoint("TOPLEFT", 14, -14)
 		c.name = text(c, "GameFontNormalHuge")
@@ -67,18 +78,29 @@ function U:ShowCard(stage)
 		c.info:SetWidth(272)
 		c.best = text(c, "GameFontNormalLarge")
 		c.best:SetPoint("TOPLEFT", c.info, "BOTTOMLEFT", 0, -10)
-		c.start = button(c, T["Start"], 150, function()
+		c.start = button(c, T["Start"], 110, function()
 			c:Hide()
+			if WorldMapFrame and WorldMapFrame:IsShown() and HideUIPanel then HideUIPanel(WorldMapFrame) end
 			A.Race:Start(c.stage)
 		end)
 		c.start:SetPoint("BOTTOMLEFT", 14, 14)
-		c.later = button(c, T["Later"], 110, function()
+		c.way = button(c, T["Waypoint"], 100, function() U:Waypoint(c.stage) end)
+		c.way:SetPoint("LEFT", c.start, "RIGHT", 6, 0)
+		c.later = button(c, T["Later"], 74, function()
 			c:Hide()
 		end)
 		c.later:SetPoint("BOTTOMRIGHT", -14, 14)
 		c.close:SetScript("OnClick", function() c:Hide() end)
 	end
 	c.stage = stage
+	c:ClearAllPoints()
+	if fromMap and WorldMapFrame and WorldMapFrame:IsShown() then
+		c:SetFrameStrata("FULLSCREEN_DIALOG")
+		c:SetPoint("BOTTOMRIGHT", WorldMapFrame, "BOTTOMRIGHT", -20, 40)
+	else
+		c:SetFrameStrata("DIALOG")
+		c:SetPoint("RIGHT", UIParent, "RIGHT", -120, 60)
+	end
 	c.kind:SetText((A.STAGE_TYPE_NAME[stage.type] or stage.type):upper())
 	c.name:SetText(stage.name)
 	local len = stage.line and A.Editor.lineLength(stage.line) or 0
@@ -89,7 +111,7 @@ function U:ShowCard(stage)
 	local best = A.Race:Best(stage)
 	c.best:SetText(best and T["Your best: %s"]:format(A.FormatTime(best.time)) or T["No time yet - set the first one!"])
 	c:Show()
-	if PlaySound and SOUNDKIT and SOUNDKIT.IG_QUEST_LIST_OPEN then PlaySound(SOUNDKIT.IG_QUEST_LIST_OPEN) end
+	if not fromMap and PlaySound and SOUNDKIT and SOUNDKIT.IG_QUEST_LIST_OPEN then PlaySound(SOUNDKIT.IG_QUEST_LIST_OPEN) end
 end
 
 -- every half second: are you near the start of a stage?
@@ -127,7 +149,7 @@ end
 function U:ShowMenu()
 	local m = self.menu
 	if not m then
-		m = panel("ARC_Menu", 240, 290)
+		m = panel("ARC_Menu", 240, 320)
 		self.menu = m
 		m:SetPoint("CENTER", UIParent, "CENTER", 0, 80)
 		local title = text(m, "GameFontNormalLarge")
@@ -139,6 +161,13 @@ function U:ShowMenu()
 		local race = button(m, T["Race a stage"], 212, function() m:Hide(); A.Race:ShowList() end)
 		race:SetPoint("TOPLEFT", 14, -58)
 		local edit = button(m, T["Stage Editor"], 212, function() m:Hide(); A.Editor:Start() end)
+		local map = button(m, T["Stages on the map"], 212, function()
+			m:Hide()
+			if ToggleWorldMap then ToggleWorldMap() end
+		end)
+		map:SetPoint("TOPLEFT", 14, -58)
+		race:ClearAllPoints()
+		race:SetPoint("TOPLEFT", map, "BOTTOMLEFT", 0, -6)
 		edit:SetPoint("TOPLEFT", race, "BOTTOMLEFT", 0, -6)
 		m.checks = {}
 		local function check(key, label, anchor)
