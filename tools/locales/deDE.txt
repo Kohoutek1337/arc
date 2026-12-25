@@ -87,3 +87,5 @@ Stage-Karte am Start
 das ARC-Menü (auch über den Addon-Knopf an der Minimap)
 Nochmal
 Lauf zurück zum Start, oder:
+Ein anderes Addon nutzt die Kartenmarkierung: kein Zeichnen in der Welt.
+Hier kein Zeichnen in der Welt: %s

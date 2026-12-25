@@ -97,6 +97,8 @@ if locale == "deDE" then
 	L["the ARC menu (also on the addon button by the minimap)"] = "das ARC-Menü (auch über den Addon-Knopf an der Minimap)"
 	L["Race again"] = "Nochmal"
 	L["Run back to the start, or:"] = "Lauf zurück zum Start, oder:"
+	L["Another addon is using the map marker: no drawing in the world."] = "Ein anderes Addon nutzt die Kartenmarkierung: kein Zeichnen in der Welt."
+	L["No drawing in the world here: %s"] = "Hier kein Zeichnen in der Welt: %s"
 end
 if locale == "esES" then
 	L["Commands:"] = "Comandos:"
@@ -188,6 +190,8 @@ if locale == "esES" then
 	L["the ARC menu (also on the addon button by the minimap)"] = "el menú de ARC (también en el botón de addons junto al minimapa)"
 	L["Race again"] = "Otra vez"
 	L["Run back to the start, or:"] = "Vuelve a la salida, o:"
+	L["Another addon is using the map marker: no drawing in the world."] = "Otro addon usa el marcador del mapa: sin dibujo en el mundo."
+	L["No drawing in the world here: %s"] = "Aquí no hay dibujo en el mundo: %s"
 end
 if locale == "frFR" then
 	L["Commands:"] = "Commandes :"
@@ -279,6 +283,8 @@ if locale == "frFR" then
 	L["the ARC menu (also on the addon button by the minimap)"] = "le menu ARC (aussi via le bouton d'addons près de la minicarte)"
 	L["Race again"] = "Recommencer"
 	L["Run back to the start, or:"] = "Retournez au départ, ou :"
+	L["Another addon is using the map marker: no drawing in the world."] = "Un autre addon utilise le marqueur de carte : pas de dessin dans le monde."
+	L["No drawing in the world here: %s"] = "Pas de dessin dans le monde ici : %s"
 end
 if locale == "itIT" then
 	L["Commands:"] = "Comandi:"
@@ -370,6 +376,8 @@ if locale == "itIT" then
 	L["the ARC menu (also on the addon button by the minimap)"] = "il menu ARC (anche dal pulsante addon vicino alla minimappa)"
 	L["Race again"] = "Di nuovo"
 	L["Run back to the start, or:"] = "Torna alla partenza, oppure:"
+	L["Another addon is using the map marker: no drawing in the world."] = "Un altro addon usa l'indicatore della mappa: niente disegno nel mondo."
+	L["No drawing in the world here: %s"] = "Qui niente disegno nel mondo: %s"
 end
 if locale == "ptBR" then
 	L["Commands:"] = "Comandos:"
@@ -461,6 +469,8 @@ if locale == "ptBR" then
 	L["the ARC menu (also on the addon button by the minimap)"] = "o menu do ARC (também no botão de addons junto ao minimapa)"
 	L["Race again"] = "De novo"
 	L["Run back to the start, or:"] = "Volte à largada, ou:"
+	L["Another addon is using the map marker: no drawing in the world."] = "Outro addon está usando o marcador do mapa: sem desenho no mundo."
+	L["No drawing in the world here: %s"] = "Sem desenho no mundo aqui: %s"
 end
 if locale == "ruRU" then
 	L["Commands:"] = "Команды:"
@@ -552,5 +562,7 @@ if locale == "ruRU" then
 	L["the ARC menu (also on the addon button by the minimap)"] = "меню ARC (также через кнопку аддонов у миникарты)"
 	L["Race again"] = "Ещё раз"
 	L["Run back to the start, or:"] = "Вернитесь на старт или:"
+	L["Another addon is using the map marker: no drawing in the world."] = "Другой аддон использует метку карты: рисования в мире нет."
+	L["No drawing in the world here: %s"] = "Здесь нет рисования в мире: %s"
 end
 for k, v in pairs(L) do rawset(T, k, v) end

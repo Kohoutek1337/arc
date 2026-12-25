@@ -1,9 +1,9 @@
--- ARC 0.1.2
+-- ARC 0.1.3
 -- ARC - Azeroth Rally Championship. Core: saved data, settings and the /rally command.
 local ADDON, A = ...
 local T = A.T
 
-local VERSION = "0.1.2"
+local VERSION = "0.1.3"
 A.VERSION = VERSION
 
 -- Saved data. Account-wide: settings and every run. Per character: league and progress.
@@ -68,7 +68,6 @@ local function help()
 	print("  /rally stages - " .. T["list your stages"])
 	print("  /rally world - " .. T["drawing in the world on or off"])
 	print("  /rally minimap - " .. T["racing line on the minimap on or off"])
-	print("  /rally fov 90 - " .. T["field of view for the drawing in the world, if it sits off"])
 	print("  " .. T["ARC is still in early development. The first stages are on their way."])
 end
 
@@ -84,11 +83,6 @@ local COMMANDS = {
 	stop = function() A.Race:Stop() end,
 	world = function() A:Toggle("world", T["Drawing in the world"]) end,
 	minimap = function() A:Toggle("minimap", T["Racing line on the minimap"]) end,
-	fov = function(arg)
-		local v = tonumber(arg)
-		A.db.settings.fov = v and math.max(30, math.min(150, v)) or nil
-		say(T["Field of view: %s"], A.db.settings.fov and tostring(A.db.settings.fov) or T["from the game"])
-	end,
 }
 
 SLASH_ARC_RALLY1 = "/rally"

@@ -87,3 +87,5 @@ Tarjeta de etapa en la salida
 el menú de ARC (también en el botón de addons junto al minimapa)
 Otra vez
 Vuelve a la salida, o:
+Otro addon usa el marcador del mapa: sin dibujo en el mundo.
+Aquí no hay dibujo en el mundo: %s

@@ -87,3 +87,5 @@ Scheda della prova alla partenza
 il menu ARC (anche dal pulsante addon vicino alla minimappa)
 Di nuovo
 Torna alla partenza, oppure:
+Un altro addon usa l'indicatore della mappa: niente disegno nel mondo.
+Qui niente disegno nel mondo: %s

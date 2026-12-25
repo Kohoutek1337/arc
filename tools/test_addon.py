@@ -102,7 +102,7 @@ GAME_GLOBALS = ["print", "GetLocale", "SlashCmdList", "CreateFrame", "UIParent",
 
 def toc_files():
     toc = (ADDON / "ARC.toc").read_text(encoding="utf-8")
-    return [l.strip() for l in toc.splitlines() if l.strip() and not l.startswith("#")]
+    return [l.strip().replace("\\", "/") for l in toc.splitlines() if l.strip() and not l.startswith("#")]
 
 
 def start(saved=None):
@@ -141,7 +141,7 @@ def walk(lua, ns, to_x, to_y, steps=20):
         if hud and hud.shown:
             hud.scripts.OnUpdate(hud)
         ns.Minimap.Draw(ns.Minimap)
-        ns.World.Draw(ns.World)
+        ns.World.Frame(ns.World, 0.1)
 
 
 def place(lua, ns, width_steps=0):
@@ -257,7 +257,10 @@ def race(lua, ns):
         assert R.state == "approach"
         walk(lua, ns, 5, 0, 4)
         assert R.state == "running", R.state
-        assert ns.World.drawn >= 10, ns.World.drawn  # the next gate is drawn at the marker
+        # with a camera (here: straight down, 10 px per yard) the gates, chevrons and ghost are drawn
+        top = lua.eval("function(x, y, h) return 960 - y * 10, 540 + x * 10 end")
+        ns.World.Draw(ns.World, R, top, P.x, P.y)
+        assert ns.World.drawn >= 30, ns.World.drawn
         for _ in range(2):
             for (x, y) in [(40, 0), (40, 40), (-5, 40), (-5, 0), (5, 0)]:
                 walk(lua, ns, x, y, steps_per_leg)
@@ -334,23 +337,17 @@ def card(lua, ns):
 
 
 def projection(lua, ns):
-    """the gate stands on the waypoint marker, wherever the marker goes; hidden when it is off screen"""
-    g = lua.globals()
-    W, R = ns.World, ns.Race
-    P = g.PLAYER
-    P.x, P.y = -5, 0
-    R.Start(R, g.ARC_DB.stages.t1)
-    for nx, ny in [(1010, 640), (400, 300), (1500, 800)]:
-        g.NAV.x, g.NAV.y = nx, ny
-        W.Draw(W)
-        assert W.drawn >= 10
-        ax, ay = W.anchorOnScreen()
-        assert (ax, ay) == (nx - 960, ny - 540)
-    g.NAV.shown = False
-    W.Draw(W)
-    assert W.drawn == 0, "no marker on screen: nothing drawn"
-    g.NAV.shown = True
-    R.Stop(R, True)
+    """Drawcraft's camera model: a point straight ahead lands in the middle, left is left"""
+    import math
+    Cam = ns.Camera
+    pose = lua.eval("""{ x = 0, y = 0, height = 1, yaw = 0, pitch = 0, distance = 8, focal = 1000,
+        width = 1920, height2d = 1080 }""")
+    frame = Cam.Frame(pose)
+    x, y = Cam.Project(frame, 20, 0, 1)
+    assert abs(x - 960) < 1e-6 and abs(y - 540) < 1e-6, (x, y)
+    x, y = Cam.Project(frame, 20, 5, 0)   # 5 yards west and on the ground: left and lower
+    assert x < 960 and y < 540
+    assert ns.Tracker and ns.Solver, "Drawcraft's tracker is loaded"
 
 
 def main():

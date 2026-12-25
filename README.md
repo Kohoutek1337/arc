@@ -20,7 +20,6 @@ Rally racing across Azeroth for **WoW: Forever**: run timed stages through fores
 | `/rally stop` | stop the race |
 | `/rally world` | drawing in the world on or off |
 | `/rally minimap` | racing line on the minimap on or off |
-| `/rally fov 90` | field of view for the world drawing, if it sits off (`/rally fov` = from the game) |
 | `/rally edit` | Stage Editor: set gates, finish as Circuit, Sprint or Special Stage |
 | `/rally stages` | list your stages |
 
@@ -42,4 +41,4 @@ English, Deutsch, Français, Español, Italiano, Português, Русский. Tex
 CurseForge setup: repository secret `CF_API_KEY` (a CurseForge API token). The project id 1899871 is built in; a repository variable `CF_PROJECT_ID` overrides it.
 
 ## License
-[MIT](LICENSE). Free, open source, no ads, no accounts, no data collection.
+[MIT](LICENSE). The camera tracking for the world drawing (`addon/ARC/lib/Drawcraft`) comes unchanged from [Drawcraft](https://www.curseforge.com/wow/addons/drawcraft) 1.0.0, MIT, © the Drawcraft authors. Free, open source, no ads, no accounts, no data collection.

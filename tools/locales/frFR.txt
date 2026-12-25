@@ -87,3 +87,5 @@ Carte de spéciale au départ
 le menu ARC (aussi via le bouton d'addons près de la minicarte)
 Recommencer
 Retournez au départ, ou :
+Un autre addon utilise le marqueur de carte : pas de dessin dans le monde.
+Pas de dessin dans le monde ici : %s

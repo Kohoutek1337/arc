@@ -87,3 +87,5 @@ Stage card at the start
 the ARC menu (also on the addon button by the minimap)
 Race again
 Run back to the start, or:
+Another addon is using the map marker: no drawing in the world.
+No drawing in the world here: %s

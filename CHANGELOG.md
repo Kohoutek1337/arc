@@ -1,5 +1,16 @@
 # ARC Changelog
 
+## 0.1.3
+
+### Changed
+- **World drawing that stays on the ground**: ARC now uses Drawcraft's camera tracker (MIT, included unchanged in `lib/Drawcraft`, thanks to the Drawcraft authors). It follows the camera frame by frame – turning, zooming, mouse dragging, camera pushed in by trees or walls – so the drawing no longer slides or twists.
+- Back in the world: the next two gates with posts, banner and checkered line, the floating time, the split in green/red at the gate you just passed, the racing line ahead as chevrons (red when enemies are near) and the ghost.
+- While racing, ARC holds the map waypoint and hides its marker; your own waypoint comes back after the race.
+- The ground is the plane under your feet for now, so on slopes the drawing can sit a little above or below the ground.
+
+### Removed
+- `/rally fov`: the tracker reads the game's field of view itself.
+
 ## 0.1.2
 
 ### Changed
