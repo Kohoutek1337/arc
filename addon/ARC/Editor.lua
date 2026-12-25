@@ -73,6 +73,7 @@ function E:Start()
 	self.width = GATE_WIDTH
 	self.placing = false
 	self.zoom = nil
+	if A.World then A.World:Begin() end -- gates and the gate you place, drawn in the world
 	self:ShowPanel()
 	self:Refresh()
 end
@@ -80,6 +81,7 @@ end
 function E:Stop()
 	self:EndPlacing()
 	self.active = false
+	if A.World and not (A.Race and A.Race.state) then A.World:End() end
 	if self.panel then self.panel:Hide() end
 end
 

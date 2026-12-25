@@ -170,8 +170,14 @@ def editor(lua, ns):
     E.TogglePlacing(E)
     P.facing = 1.0
     assert abs(E.Preview(E).angle - 1.0) < 1e-9
+    # in the world: the gate you place stands at your feet, its width as a dashed line
+    top = lua.eval("function(x, y, h) return 960 - y * 10, 540 + x * 10 end")
+    ns.World.DrawEditor(ns.World, E, top, P.x, P.y)
+    assert ns.World.drawn >= 20, ns.World.drawn
     E.TogglePlacing(E)  # cancel
     assert not E.placing and g.OVERRIDES.BUTTON3 is None
+    ns.World.DrawEditor(ns.World, E, top, P.x, P.y)
+    assert ns.World.drawn == 0, "nothing placed, nothing set: nothing drawn"
     place(lua, ns, width_steps=4)
     assert E.gates[1].width == 14 and abs(E.gates[1].angle - 1.0) < 1e-3
     # not enough gates yet: nothing is saved

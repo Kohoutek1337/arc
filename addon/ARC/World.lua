@@ -123,8 +123,10 @@ end
 function W:Frame(elapsed)
 	if not overlay then return end
 	clock, frames = clock + elapsed, frames + 1
-	local R = A.Race
-	if settings().world == false or not (R and R.state and R.stage) then
+	local R, E = A.Race, A.Editor
+	local racing = R and R.state and R.stage
+	local editing = E and E.active
+	if settings().world == false or not (racing or editing) then
 		self:StopTracker()
 		return hideAll()
 	end
@@ -149,10 +151,78 @@ function W:Frame(elapsed)
 			swap, ox, oy = true, tpx - uy, tpy - ux
 		end
 	end
-	self:Draw(R, function(x, y, h)
+	local function project(x, y, h)
 		if swap then x, y = y, x end
 		return Tracker.Project(x + ox, y + oy, h or 0)
-	end, ux or 0, uy or 0)
+	end
+	if racing then
+		self:Draw(R, project, ux or 0, uy or 0)
+	else
+		self:DrawEditor(E, project, ux or 0, uy or 0)
+	end
+end
+
+-- the Stage Editor: the gates you set, the racing line you walked, and the gate you are placing
+-- right at your feet, so you see in the world how wide it will be
+function W:DrawEditor(E, project, px, py)
+	nl, nt = 0, 0
+	local zoom = (GetCameraZoom and GetCameraZoom()) or 8
+	local function dist(x, y) return math.sqrt((x - px) ^ 2 + (y - py) ^ 2) + zoom end
+	local function seg(ax, ay, az, bx, by, bz, color, alpha, thick)
+		local x1, y1 = project(ax, ay, az)
+		local x2, y2 = project(bx, by, bz)
+		if not x1 or not x2 then return end
+		L(x1, y1, x2, y2, color, alpha, thick or math.max(1.5, math.min(8, 90 / ((dist(ax, ay) + dist(bx, by)) / 2))))
+	end
+	local function txt(x, y, h, text, color, size)
+		local sx, sy = project(x, y, h)
+		if sx then Txt(sx, sy, text, color, size * 30 / dist(x, y)) end
+	end
+	local function ring(x, y, color, alpha, r)
+		local prev
+		for k = 0, 8 do
+			local a = k / 8 * 2 * math.pi
+			local cx, cy = x + math.cos(a) * r, y + math.sin(a) * r
+			if prev then seg(prev[1], prev[2], 0.05, cx, cy, 0.05, color, alpha, 2.5) end
+			prev = { cx, cy }
+		end
+		seg(x, y, 0.05, x, y, 0.8, color, alpha, 3)
+	end
+	local function gate(g, color, alpha, r, across)
+		local hx, hy = -math.sin(g.angle) * g.width / 2, math.cos(g.angle) * g.width / 2
+		ring(g.x - hx, g.y - hy, color, alpha, r)
+		ring(g.x + hx, g.y + hy, color, alpha, r)
+		if across then -- a dashed line between the two ends: the gate's width on the ground
+			local n = math.max(4, math.floor(g.width / 1.5))
+			for i = 0, n - 1, 2 do
+				local f1, f2 = i / n, (i + 1) / n
+				seg(g.x - hx + 2 * hx * f1, g.y - hy + 2 * hy * f1, 0.05, g.x - hx + 2 * hx * f2, g.y - hy + 2 * hy * f2, 0.05, color, alpha * 0.8, 2)
+			end
+		end
+	end
+	-- the racing line walked so far
+	local line = E.line or {}
+	for i = 2, #line do
+		local a, b = line[i - 1], line[i]
+		if dist(a[1], a[2]) - zoom < 120 then seg(a[1], a[2], 0.05, b[1], b[2], 0.05, BLUE, 0.6, 2) end
+	end
+	for i, g in ipairs(E.gates or {}) do
+		if dist(g.x, g.y) - zoom < 160 then
+			gate(g, i == 1 and WHITE or YELLOW, 0.9, 0.5, false)
+			txt(g.x, g.y, 1.4, i == 1 and "S" or tostring(i), i == 1 and WHITE or YELLOW, 16)
+		end
+	end
+	if E.placing then -- the gate you are about to set: at your feet, across the way you face
+		local me = E:Preview()
+		if me then
+			local pulse = 0.65 + 0.35 * math.abs(math.sin(GetTime() * 4))
+			gate(me, YELLOW, pulse, 0.7, true)
+			txt(me.x, me.y, 2.4, T["%d yd wide"]:format(me.width), YELLOW, 18)
+		end
+	end
+	for i = nl + 1, #lines do lines[i]:Hide() end
+	for i = nt + 1, #texts do texts[i]:Hide() end
+	self.drawn = nl
 end
 
 function W:Draw(R, project, px, py)

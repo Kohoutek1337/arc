@@ -1,5 +1,10 @@
 # ARC Changelog
 
+## 0.1.6
+
+### Added
+- **Stage Editor in the world**: while you place a checkpoint, its two ends are drawn on the ground right beside your character, with a dashed line between them and the width above – turn the mouse wheel and watch the gate grow or shrink. Gates you already set (S = start, then numbers) and the racing line you walked are drawn on the ground too.
+
 ## 0.1.5
 
 ### Changed
