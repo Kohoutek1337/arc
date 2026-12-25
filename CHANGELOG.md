@@ -1,5 +1,13 @@
 # ARC Changelog
 
+## 0.1.5
+
+### Changed
+- **Gates in the world are now markers on the ground**: a small ring with a short stub at each end of every gate nearby – the next gate yellow, coming gates orange, passed gates green. No more posts and banners that wobbled with the camera. The next gate's name and the running time float just above it.
+- Minimap uses the same colours (next yellow, coming orange, passed green).
+- **Trail View** is calmer: smooth, thin edges (one point every ~4 yards instead of every 2), more see-through, centred on your character, no extra arrow.
+- The split shown after a gate is smaller.
+
 ## 0.1.4
 
 ### Added

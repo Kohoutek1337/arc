@@ -121,6 +121,24 @@ function R:NextGate()
 	return self.stage.gates[self.seq[self.next]], self.next
 end
 
+-- "next", "passed" (this lap) or "coming" for gate number i
+function R:GateState(i)
+	if not self.stage or not self.seq then return "coming" end
+	if self.state ~= "finished" and self.seq[self.next] == i then return "next" end
+	if self.state == "approach" then return "coming" end
+	local from = 1
+	if self.stage.type == "circuit" then
+		for k = self.next - 1, 1, -1 do
+			if self.seq[k] == 1 then from = k; break end
+		end
+	end
+	local upto = self.state == "finished" and #self.seq or self.next - 1
+	for k = from, upto do
+		if self.seq[k] == i then return "passed" end
+	end
+	return "coming"
+end
+
 -- where the best run was after t seconds
 function R:GhostAt(t)
 	local g = self.best and self.best.ghost

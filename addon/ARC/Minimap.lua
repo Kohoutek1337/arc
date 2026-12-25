@@ -13,7 +13,8 @@ A.Minimap = M
 local OUTDOOR = { [0] = 466 + 2 / 3, 400, 333 + 1 / 3, 266 + 2 / 3, 200, 133 + 1 / 3 }
 local INDOOR = { [0] = 300, 240, 180, 120, 80, 50 }
 local YELLOW, WHITE, BLUE, GREEN = { 1, 0.82, 0.29 }, { 0.97, 0.96, 0.92 }, { 0.37, 0.64, 0.88 }, { 0.31, 0.77, 0.42 }
-local TRAIL_SIZE, TRAIL_YARDS = 420, 55 -- Trail View: pixels across, yards from the middle to the edge
+local ORANGE = { 1, 0.55, 0.15 }
+local TRAIL_SIZE, TRAIL_YARDS = 380, 50 -- Trail View: pixels across, yards from the middle to the edge
 
 -- clip the segment a-b to a circle of radius r around 0,0; nil when it lies outside
 local function clip(ax, ay, bx, by, r)
@@ -92,25 +93,47 @@ end
 
 local function drawTrack(c, view, gates, path, nextGate, gx, gy, k, borders)
 	if path then
-		for i = 2, #path do
-			local a, b = path[i - 1], path[i]
-			if borders then -- Trail View: two light edges around the racing line
+		if borders then -- Trail View: two light, smooth edges around the racing line
+			local pts, last = {}, nil
+			for _, p in ipairs(path) do -- every ~4 yards, so the edges don't zigzag
+				if not last or (p[1] - last[1]) ^ 2 + (p[2] - last[2]) ^ 2 >= 16 then
+					table.insert(pts, p)
+					last = p
+				end
+			end
+			if path[#path] ~= last then table.insert(pts, path[#path]) end
+			local function normal(i)
+				local a, b = pts[math.max(1, i - 1)], pts[math.min(#pts, i + 1)]
 				local dx, dy = b[1] - a[1], b[2] - a[2]
 				local len = math.sqrt(dx * dx + dy * dy)
-				if len > 0 then
-					local ox, oy = -dy / len * 3, dx / len * 3
-					segment(c, view, a[1] + ox, a[2] + oy, b[1] + ox, b[2] + oy, WHITE, 0.8, 2)
-					segment(c, view, a[1] - ox, a[2] - oy, b[1] - ox, b[2] - oy, WHITE, 0.8, 2)
-				end
-			else
+				if len == 0 then return 0, 0 end
+				return -dy / len * 2.5, dx / len * 2.5
+			end
+			for i = 2, #pts do
+				local a, b = pts[i - 1], pts[i]
+				local ax, ay = normal(i - 1)
+				local bx, by = normal(i)
+				segment(c, view, a[1] + ax, a[2] + ay, b[1] + bx, b[2] + by, WHITE, 0.6, 1.5)
+				segment(c, view, a[1] - ax, a[2] - ay, b[1] - bx, b[2] - by, WHITE, 0.6, 1.5)
+			end
+		else
+			for i = 2, #path do
+				local a, b = path[i - 1], path[i]
 				segment(c, view, a[1], a[2], b[1], b[2], BLUE, 0.9, 2)
 			end
 		end
 	end
+	local R = A.Race
+	local racing = R and R.state and R.stage and R.stage.gates == gates
 	for i, g in ipairs(gates) do
 		local hx, hy = -math.sin(g.angle) * g.width / 2, math.cos(g.angle) * g.width / 2
-		local col = (g == nextGate) and GREEN or (i == 1 and WHITE or YELLOW)
-		segment(c, view, g.x - hx, g.y - hy, g.x + hx, g.y + hy, col, 1, g == nextGate and 4 or 3)
+		local col, thick = (i == 1 and WHITE or YELLOW), 3
+		if racing then -- next yellow, coming orange, passed green (as in the world)
+			local st = R:GateState(i)
+			col = st == "next" and YELLOW or (st == "passed" and GREEN or ORANGE)
+			thick = st == "next" and 4 or 2.5
+		end
+		segment(c, view, g.x - hx, g.y - hy, g.x + hx, g.y + hy, col, 1, thick)
 	end
 	if gx then -- the ghost: a small diamond
 		local s = 3 / k
@@ -150,9 +173,6 @@ function M:Draw()
 			local k = (TRAIL_SIZE / 2) / TRAIL_YARDS
 			local view = makeView(px, py, k, GetPlayerFacing and GetPlayerFacing() or 0, TRAIL_SIZE / 2, true)
 			drawTrack(trail, view, gates, path, nextGate, gx, gy, k, true)
-			-- you
-			segment(trail, { r = 999, at = function(x, y) return x, y end }, -7, -8, 0, 10, YELLOW, 1, 3)
-			segment(trail, { r = 999, at = function(x, y) return x, y end }, 7, -8, 0, 10, YELLOW, 1, 3)
 			trail:SetAlpha((InCombatLockdown and InCombatLockdown()) and 0.3 or 0.9)
 		end
 		finish(trail)
@@ -168,7 +188,7 @@ function M:Init()
 	if not trail then
 		trail = canvas(UIParent)
 		trail:SetSize(TRAIL_SIZE, TRAIL_SIZE)
-		trail:SetPoint("CENTER", UIParent, "CENTER", 0, 40)
+		trail:SetPoint("CENTER", UIParent, "CENTER", 0, -40) -- around your character
 		trail:SetFrameStrata("BACKGROUND")
 		trail:EnableMouse(false)
 	end

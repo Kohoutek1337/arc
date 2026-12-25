@@ -257,6 +257,7 @@ def race(lua, ns):
         assert R.state == "approach"
         walk(lua, ns, 5, 0, 4)
         assert R.state == "running", R.state
+        assert [R.GateState(R, i) for i in (1, 2, 3)] == ["passed", "next", "coming"]
         # with a camera (here: straight down, 10 px per yard) the gates, chevrons and ghost are drawn
         top = lua.eval("function(x, y, h) return 960 - y * 10, 540 + x * 10 end")
         ns.World.Draw(ns.World, R, top, P.x, P.y)

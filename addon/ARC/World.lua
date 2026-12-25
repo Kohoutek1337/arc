@@ -1,4 +1,4 @@
--- ARC in the world: gates, the racing line, the ghost and floating times drawn on the ground.
+-- ARC in the world: gate markers, the racing line, the ghost and floating times on the ground.
 --
 -- The camera comes from Drawcraft's camera tracker (lib/Drawcraft: Camera.lua, Solver.lua and
 -- Tracker.lua, MIT, unchanged). It follows the game's waypoint marker frame by frame, with the
@@ -15,7 +15,7 @@ A.World = W
 
 local YELLOW, WHITE, DARK, BLUE = { 1, 0.82, 0.29 }, { 0.97, 0.96, 0.92 }, { 0.11, 0.14, 0.12 }, { 0.37, 0.64, 0.88 }
 local RED = { 1, 0.36, 0.28 }
-local POST = 3.2          -- gate post height in yards
+local ORANGE, GREEN = { 1, 0.55, 0.15 }, { 0.31, 0.77, 0.42 }
 local LINE_AHEAD = 70     -- how far ahead the racing line is drawn
 local CHEVRON_STEP = 5
 
@@ -205,47 +205,43 @@ function W:Draw(R, project, px, py)
 		end
 	end
 
-	-- a gate: posts, banner, checkered line on the ground, label and the floating time
-	local function gate(g, labelText, color, timeText, timeColor)
-		local hx, hy = -math.sin(g.angle) * g.width / 2, math.cos(g.angle) * g.width / 2
-		local ax, ay, bx, by = g.x - hx, g.y - hy, g.x + hx, g.y + hy
-		seg(ax, ay, 0, ax, ay, POST, color, 1)
-		seg(bx, by, 0, bx, by, POST, color, 1)
-		seg(ax, ay, POST, bx, by, POST, color, 1)
-		seg(ax, ay, POST - 0.7, bx, by, POST - 0.7, color, 0.7)
-		local n = 8
-		for i = 0, n - 1 do
-			local f1, f2 = i / n, (i + 1) / n
-			seg(ax + (bx - ax) * f1, ay + (by - ay) * f1, 0.05, ax + (bx - ax) * f2, ay + (by - ay) * f2, 0.05,
-				i % 2 == 0 and WHITE or DARK, 0.95)
+	-- gates as two markers on the ground, one at each end: next yellow, coming orange, passed green
+	local function marker(x, y, color, alpha, r)
+		local prev
+		for k = 0, 8 do
+			local a = k / 8 * 2 * math.pi
+			local cx, cy = x + math.cos(a) * r, y + math.sin(a) * r
+			if prev then seg(prev[1], prev[2], 0.05, cx, cy, 0.05, color, alpha, 2.5) end
+			prev = { cx, cy }
 		end
-		txt(g.x, g.y, POST - 0.35, labelText, color, 22)
-		if timeText then txt(g.x, g.y, POST + 1.3, timeText, timeColor or WHITE, 26) end
+		seg(x, y, 0.05, x, y, 0.6, color, alpha, 3) -- a short stub so it reads from far away
 	end
 	local nextGate, idx = R:NextGate()
+	for i, g in ipairs(stage.gates) do
+		local d = dist(g.x, g.y) - zoom
+		local state = R:GateState(i)
+		if d < 140 or state == "next" then
+			local color = state == "next" and YELLOW or (state == "passed" and GREEN or ORANGE)
+			local alpha = state == "next" and 1 or 0.75
+			local r = state == "next" and 0.7 or 0.5
+			local hx, hy = -math.sin(g.angle) * g.width / 2, math.cos(g.angle) * g.width / 2
+			marker(g.x - hx, g.y - hy, color, alpha, r)
+			marker(g.x + hx, g.y + hy, color, alpha, r)
+		end
+	end
 	if nextGate then
 		local seq = R.seq
-		local function name(i)
-			if i == 1 and R.state == "approach" then return "START" end
-			if i == #seq then return "FINISH" end
-			return "CP " .. (i - 1)
-		end
-		local timeText
-		if R.state == "approach" then
-			timeText = R.best and A.FormatTime(R.best.time) or "GO"
-		else
-			timeText = A.FormatTime(R:Elapsed())
-		end
-		gate(nextGate, name(idx), R.state == "approach" and WHITE or YELLOW, timeText)
-		local after = seq[idx + 1] and stage.gates[seq[idx + 1]]
-		if after and after ~= nextGate then gate(after, name(idx + 1), YELLOW) end
+		local label = (idx == 1 and R.state == "approach") and "START" or (idx == #seq and "FINISH" or ("CP " .. (idx - 1)))
+		local timeText = R.state == "approach" and (R.best and A.FormatTime(R.best.time) or "GO") or A.FormatTime(R:Elapsed())
+		txt(nextGate.x, nextGate.y, 1.6, label, YELLOW, 16)
+		txt(nextGate.x, nextGate.y, 2.6, timeText, WHITE, 20)
 	end
 	-- the gate just passed shows the split for a moment: green faster, red slower
 	local split = R.lastSplit
 	if split and GetTime() - split.at < 3 then
 		local g = stage.gates[split.gate]
 		local d, c = A.FormatDelta(split.delta)
-		txt(g.x, g.y, POST + 1.3, A.FormatTime(split.t) .. "  " .. d, c, 26)
+		txt(g.x, g.y, 2.6, A.FormatTime(split.t) .. "  " .. d, c, 18)
 	end
 	-- the ghost: a light figure where your best run was at this time
 	if R.state == "running" then
