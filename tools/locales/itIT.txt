@@ -89,3 +89,4 @@ Di nuovo
 Torna alla partenza, oppure:
 Un altro addon usa l'indicatore della mappa: niente disegno nel mondo.
 Qui niente disegno nel mondo: %s
+Il disegno sul terreno è merito del tracciamento della telecamera di Drawcraft. Grazie, Drawcraft!

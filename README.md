@@ -6,6 +6,9 @@ Rally racing across Azeroth for **WoW: Forever**: run timed stages through fores
 
 > **Status: early development.** Version 0.1.0 is the first playable test build: make your own stages with the editor and race them. The first official cup, the **Northshire Mini Cup** for level 1 characters, comes next.
 
+## Thank you, Drawcraft
+The gates, racing line and ghost that ARC draws on the ground would not stand still without **[Drawcraft](https://www.curseforge.com/wow/addons/drawcraft)**. Its authors measured how the WoW Forever camera really behaves – the marker lagging a frame or two, the eased zoom, the camera pulled in by trees and walls, mouse dragging – and built a camera tracker that follows all of it. ARC uses that tracker (`Camera.lua`, `Solver.lua`, `Tracker.lua`) unchanged, under Drawcraft's MIT license. We took it without asking first, so here it is loud and clear: **thank you, Drawcraft authors.** If you like drawing on the world, go and get Drawcraft – it does far more than ARC ever will.
+
 ## Install
 - **CurseForge:** search for *ARC – Azeroth Rally Championship* in the CurseForge app.
 - **By hand:** download `v.X.Y.Z-ARC.zip` from [Releases](https://github.com/kohoutek1337/arc/releases) and unpack the `ARC` folder into `World of Warcraft/_forever_/Interface/AddOns/`.
@@ -41,4 +44,4 @@ English, Deutsch, Français, Español, Italiano, Português, Русский. Tex
 CurseForge setup: repository secret `CF_API_KEY` (a CurseForge API token). The project id 1899871 is built in; a repository variable `CF_PROJECT_ID` overrides it.
 
 ## License
-[MIT](LICENSE). The camera tracking for the world drawing (`addon/ARC/lib/Drawcraft`) comes unchanged from [Drawcraft](https://www.curseforge.com/wow/addons/drawcraft) 1.0.0, MIT, © the Drawcraft authors. Free, open source, no ads, no accounts, no data collection.
+[MIT](LICENSE). The camera tracking for the world drawing (`addon/ARC/lib/Drawcraft`) comes unchanged from [Drawcraft](https://www.curseforge.com/wow/addons/drawcraft) 1.0.0, MIT, © the Drawcraft authors – see *Thank you, Drawcraft* above. Free, open source, no ads, no accounts, no data collection.

@@ -89,3 +89,4 @@ Recommencer
 Retournez au départ, ou :
 Un autre addon utilise le marqueur de carte : pas de dessin dans le monde.
 Pas de dessin dans le monde ici : %s
+Le dessin au sol, on le doit au suivi de caméra de Drawcraft. Merci, Drawcraft !

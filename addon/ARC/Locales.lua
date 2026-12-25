@@ -99,6 +99,7 @@ if locale == "deDE" then
 	L["Run back to the start, or:"] = "Lauf zurück zum Start, oder:"
 	L["Another addon is using the map marker: no drawing in the world."] = "Ein anderes Addon nutzt die Kartenmarkierung: kein Zeichnen in der Welt."
 	L["No drawing in the world here: %s"] = "Hier kein Zeichnen in der Welt: %s"
+	L["Drawing on the ground thanks to Drawcraft's camera tracker. Thank you, Drawcraft!"] = "Das Zeichnen am Boden verdanken wir der Kamera-Verfolgung von Drawcraft. Danke, Drawcraft!"
 end
 if locale == "esES" then
 	L["Commands:"] = "Comandos:"
@@ -192,6 +193,7 @@ if locale == "esES" then
 	L["Run back to the start, or:"] = "Vuelve a la salida, o:"
 	L["Another addon is using the map marker: no drawing in the world."] = "Otro addon usa el marcador del mapa: sin dibujo en el mundo."
 	L["No drawing in the world here: %s"] = "Aquí no hay dibujo en el mundo: %s"
+	L["Drawing on the ground thanks to Drawcraft's camera tracker. Thank you, Drawcraft!"] = "El dibujo en el suelo es gracias al seguimiento de cámara de Drawcraft. ¡Gracias, Drawcraft!"
 end
 if locale == "frFR" then
 	L["Commands:"] = "Commandes :"
@@ -285,6 +287,7 @@ if locale == "frFR" then
 	L["Run back to the start, or:"] = "Retournez au départ, ou :"
 	L["Another addon is using the map marker: no drawing in the world."] = "Un autre addon utilise le marqueur de carte : pas de dessin dans le monde."
 	L["No drawing in the world here: %s"] = "Pas de dessin dans le monde ici : %s"
+	L["Drawing on the ground thanks to Drawcraft's camera tracker. Thank you, Drawcraft!"] = "Le dessin au sol, on le doit au suivi de caméra de Drawcraft. Merci, Drawcraft !"
 end
 if locale == "itIT" then
 	L["Commands:"] = "Comandi:"
@@ -378,6 +381,7 @@ if locale == "itIT" then
 	L["Run back to the start, or:"] = "Torna alla partenza, oppure:"
 	L["Another addon is using the map marker: no drawing in the world."] = "Un altro addon usa l'indicatore della mappa: niente disegno nel mondo."
 	L["No drawing in the world here: %s"] = "Qui niente disegno nel mondo: %s"
+	L["Drawing on the ground thanks to Drawcraft's camera tracker. Thank you, Drawcraft!"] = "Il disegno sul terreno è merito del tracciamento della telecamera di Drawcraft. Grazie, Drawcraft!"
 end
 if locale == "ptBR" then
 	L["Commands:"] = "Comandos:"
@@ -471,6 +475,7 @@ if locale == "ptBR" then
 	L["Run back to the start, or:"] = "Volte à largada, ou:"
 	L["Another addon is using the map marker: no drawing in the world."] = "Outro addon está usando o marcador do mapa: sem desenho no mundo."
 	L["No drawing in the world here: %s"] = "Sem desenho no mundo aqui: %s"
+	L["Drawing on the ground thanks to Drawcraft's camera tracker. Thank you, Drawcraft!"] = "O desenho no chão é graças ao rastreamento de câmera do Drawcraft. Obrigado, Drawcraft!"
 end
 if locale == "ruRU" then
 	L["Commands:"] = "Команды:"
@@ -564,5 +569,6 @@ if locale == "ruRU" then
 	L["Run back to the start, or:"] = "Вернитесь на старт или:"
 	L["Another addon is using the map marker: no drawing in the world."] = "Другой аддон использует метку карты: рисования в мире нет."
 	L["No drawing in the world here: %s"] = "Здесь нет рисования в мире: %s"
+	L["Drawing on the ground thanks to Drawcraft's camera tracker. Thank you, Drawcraft!"] = "Рисование на земле — благодаря отслеживанию камеры из Drawcraft. Спасибо, Drawcraft!"
 end
 for k, v in pairs(L) do rawset(T, k, v) end

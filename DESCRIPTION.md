@@ -13,7 +13,7 @@ ARC turns the world of WoW: Forever into a rally championship. Run timed stages 
 - **Stars** – 1 to 3 stars per stage, with their own limits for each league
 
 ## On the road
-- Racing line and checkpoints drawn right into the game world
+- Racing line and checkpoints drawn right into the game world (camera tracking by Drawcraft)
 - The racing line turns red when hostile mobs are close
 - Floating checkpoint times: green when you're faster, red when you're slower
 - **Trail View** – an optional see-through track overlay in the centre of your screen, with pace notes and a compass ribbon
@@ -29,6 +29,9 @@ ARC turns the world of WoW: Forever into a rally championship. Run timed stages 
 - ARC addons swap runs and ghosts with each other in game
 - Race with a timekeeper from your group to validate a run
 - Submit your time card to the online leaderboards – no account needed
+
+## Thank you, Drawcraft
+The drawing on the ground only stands still thanks to **[Drawcraft](https://www.curseforge.com/wow/addons/drawcraft)**. ARC uses Drawcraft's camera tracker, unchanged and under its MIT license. The Drawcraft authors worked out how the WoW Forever camera really moves – we just get to stand on their shoulders. Thank you! If you enjoy drawing on the world, try Drawcraft itself.
 
 Free and open source. No ads, no accounts, no data collection.
 Languages: English, Deutsch, Français, Español, Italiano, Português, Русский.

@@ -89,3 +89,4 @@ Otra vez
 Vuelve a la salida, o:
 Otro addon usa el marcador del mapa: sin dibujo en el mundo.
 Aquí no hay dibujo en el mundo: %s
+El dibujo en el suelo es gracias al seguimiento de cámara de Drawcraft. ¡Gracias, Drawcraft!

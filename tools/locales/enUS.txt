@@ -89,3 +89,4 @@ Race again
 Run back to the start, or:
 Another addon is using the map marker: no drawing in the world.
 No drawing in the world here: %s
+Drawing on the ground thanks to Drawcraft's camera tracker. Thank you, Drawcraft!

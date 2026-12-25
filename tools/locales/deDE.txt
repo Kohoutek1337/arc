@@ -89,3 +89,4 @@ Nochmal
 Lauf zurück zum Start, oder:
 Ein anderes Addon nutzt die Kartenmarkierung: kein Zeichnen in der Welt.
 Hier kein Zeichnen in der Welt: %s
+Das Zeichnen am Boden verdanken wir der Kamera-Verfolgung von Drawcraft. Danke, Drawcraft!

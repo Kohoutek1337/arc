@@ -1,9 +1,9 @@
--- ARC 0.1.3
+-- ARC 0.1.4
 -- ARC - Azeroth Rally Championship. Core: saved data, settings and the /rally command.
 local ADDON, A = ...
 local T = A.T
 
-local VERSION = "0.1.3"
+local VERSION = "0.1.4"
 A.VERSION = VERSION
 
 -- Saved data. Account-wide: settings and every run. Per character: league and progress.
@@ -69,6 +69,7 @@ local function help()
 	print("  /rally world - " .. T["drawing in the world on or off"])
 	print("  /rally minimap - " .. T["racing line on the minimap on or off"])
 	print("  " .. T["ARC is still in early development. The first stages are on their way."])
+	print("  |cff999999" .. T["Drawing on the ground thanks to Drawcraft's camera tracker. Thank you, Drawcraft!"] .. "|r")
 end
 
 local COMMANDS = {

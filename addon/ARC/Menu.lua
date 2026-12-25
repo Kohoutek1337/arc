@@ -127,7 +127,7 @@ end
 function U:ShowMenu()
 	local m = self.menu
 	if not m then
-		m = panel("ARC_Menu", 240, 250)
+		m = panel("ARC_Menu", 240, 290)
 		self.menu = m
 		m:SetPoint("CENTER", UIParent, "CENTER", 0, 80)
 		local title = text(m, "GameFontNormalLarge")
@@ -157,7 +157,11 @@ function U:ShowMenu()
 		c1:SetPoint("TOPLEFT", edit, "BOTTOMLEFT", 0, -12)
 		local c2 = check("world", T["Drawing in the world"], c1)
 		local c3 = check("minimap", T["Racing line on the minimap"], c2)
-		check("cards", T["Stage card at the start"], c3)
+		local c4 = check("cards", T["Stage card at the start"], c3)
+		local thanks = text(m, "GameFontDisableSmall")
+		thanks:SetPoint("TOPLEFT", c4, "BOTTOMLEFT", 2, -10)
+		thanks:SetWidth(212)
+		thanks:SetText(T["Drawing on the ground thanks to Drawcraft's camera tracker. Thank you, Drawcraft!"])
 	end
 	for _, cb in ipairs(m.checks) do cb:SetChecked(A.db.settings[cb.key] ~= false and (cb.key ~= "trailView" or A.db.settings.trailView)) end
 	m:Show()

@@ -89,3 +89,4 @@ De novo
 Volte à largada, ou:
 Outro addon está usando o marcador do mapa: sem desenho no mundo.
 Sem desenho no mundo aqui: %s
+O desenho no chão é graças ao rastreamento de câmera do Drawcraft. Obrigado, Drawcraft!

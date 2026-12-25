@@ -1,5 +1,10 @@
 # ARC Changelog
 
+## 0.1.4
+
+### Added
+- Credits where they are due: a big **thank you to Drawcraft** in the ARC menu, the `/rally` help, the README, the CurseForge description and next to the included files. ARC's drawing on the ground runs on Drawcraft's camera tracker.
+
 ## 0.1.3
 
 ### Changed
