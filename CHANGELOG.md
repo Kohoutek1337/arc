@@ -1,5 +1,14 @@
 # ARC Changelog
 
+## 0.1.7
+
+### Added
+- **Real ground heights** for Northshire, Goldshire and the land around them (ARC's own data, made from the game's terrain): everything ARC draws in the world now stands on the real ground instead of a flat plane at your feet. Elsewhere it is still the flat plane for now.
+
+### Changed
+- **Gates are tall cylinders** (6 yards) at both ends: next yellow, coming orange, passed green. They are a test shape to check that the positions are right; the look comes later.
+- **Stage Editor**: the gate you place shows the same two cylinders beside you; the mouse wheel moves them apart or together, the width floats above.
+
 ## 0.1.6
 
 ### Added

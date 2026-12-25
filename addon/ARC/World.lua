@@ -1,12 +1,12 @@
--- ARC in the world: gate markers, the racing line, the ghost and floating times on the ground.
+-- ARC in the world: gate cylinders, the racing line, the ghost and floating times on the ground.
 --
 -- The camera comes from Drawcraft's camera tracker (lib/Drawcraft: Camera.lua, Solver.lua and
 -- Tracker.lua, MIT, unchanged). It follows the game's waypoint marker frame by frame, with the
 -- timing, zoom easing, camera collisions and mouse dragging measured on WoW Forever, and gives
 -- the screen position of any world point. While a race runs it holds the map waypoint and hides
 -- its marker; your own waypoint comes back when the race ends.
--- The ground is taken as the plane under your feet for now (Drawcraft's terrain data is not
--- included), so on slopes things can sit a little above or below the ground.
+-- Heights come from ARC's own terrain data (Heights.lua, data/Heights_*.lua): everything stands
+-- on the real ground. Where ARC has no data, the ground is the plane under your feet.
 local _, A = ...
 local T = A.T
 
@@ -104,6 +104,27 @@ local function Txt(x, y, text, color, size)
 	f:Show()
 end
 
+-- a tall, static cylinder standing on the ground at x, y: a thick upright band with a ring at
+-- the foot and one on top. d = distance from the camera in yards (for its thickness on screen).
+local CYL_HEIGHT, CYL_RADIUS = 6, 0.35
+local function cylinder(project, x, y, color, alpha, d)
+	local bx, by = project(x, y, 0)
+	local tx, ty = project(x, y, CYL_HEIGHT)
+	if not bx or not tx then return end
+	local k = 1100 / math.max(3, d) -- pixels per yard, about
+	L(bx, by, tx, ty, color, alpha * 0.85, math.max(3, 2 * CYL_RADIUS * k))
+	for _, h in ipairs({ 0, CYL_HEIGHT }) do
+		local prev
+		for i = 0, 10 do
+			local a = i / 10 * 2 * math.pi
+			local px, py = project(x + math.cos(a) * CYL_RADIUS, y + math.sin(a) * CYL_RADIUS, h)
+			if px and prev then L(prev[1], prev[2], px, py, color, alpha, 1.5) end
+			prev = px and { px, py } or nil
+		end
+	end
+end
+W.CYL_HEIGHT = CYL_HEIGHT
+
 -- hostile, living enemies with a nameplate (they are near you)
 local function enemiesNear()
 	if not (C_NamePlate and C_NamePlate.GetNamePlates) then return false end
@@ -151,9 +172,14 @@ function W:Frame(elapsed)
 			swap, ox, oy = true, tpx - uy, tpy - ux
 		end
 	end
+	-- stand everything on the real ground: height above the ground under you
+	local At = A.Heights and A.Heights.At
+	local g0 = At and ux and At(ux, uy)
 	local function project(x, y, h)
+		local lift = h or 0
+		if g0 then lift = lift + ((At(x, y) or g0) - g0) end
 		if swap then x, y = y, x end
-		return Tracker.Project(x + ox, y + oy, h or 0)
+		return Tracker.Project(x + ox, y + oy, lift)
 	end
 	if racing then
 		self:Draw(R, project, ux or 0, uy or 0)
@@ -178,16 +204,7 @@ function W:DrawEditor(E, project, px, py)
 		local sx, sy = project(x, y, h)
 		if sx then Txt(sx, sy, text, color, size * 30 / dist(x, y)) end
 	end
-	local function ring(x, y, color, alpha, r)
-		local prev
-		for k = 0, 8 do
-			local a = k / 8 * 2 * math.pi
-			local cx, cy = x + math.cos(a) * r, y + math.sin(a) * r
-			if prev then seg(prev[1], prev[2], 0.05, cx, cy, 0.05, color, alpha, 2.5) end
-			prev = { cx, cy }
-		end
-		seg(x, y, 0.05, x, y, 0.8, color, alpha, 3)
-	end
+	local function ring(x, y, color, alpha) cylinder(project, x, y, color, alpha, dist(x, y)) end
 	local function gate(g, color, alpha, r, across)
 		local hx, hy = -math.sin(g.angle) * g.width / 2, math.cos(g.angle) * g.width / 2
 		ring(g.x - hx, g.y - hy, color, alpha, r)
@@ -209,7 +226,7 @@ function W:DrawEditor(E, project, px, py)
 	for i, g in ipairs(E.gates or {}) do
 		if dist(g.x, g.y) - zoom < 160 then
 			gate(g, i == 1 and WHITE or YELLOW, 0.9, 0.5, false)
-			txt(g.x, g.y, 1.4, i == 1 and "S" or tostring(i), i == 1 and WHITE or YELLOW, 16)
+			txt(g.x, g.y, CYL_HEIGHT + 1, i == 1 and "S" or tostring(i), i == 1 and WHITE or YELLOW, 18)
 		end
 	end
 	if E.placing then -- the gate you are about to set: at your feet, across the way you face
@@ -217,7 +234,7 @@ function W:DrawEditor(E, project, px, py)
 		if me then
 			local pulse = 0.65 + 0.35 * math.abs(math.sin(GetTime() * 4))
 			gate(me, YELLOW, pulse, 0.7, true)
-			txt(me.x, me.y, 2.4, T["%d yd wide"]:format(me.width), YELLOW, 18)
+			txt(me.x, me.y, CYL_HEIGHT + 1, T["%d yd wide"]:format(me.width), YELLOW, 20)
 		end
 	end
 	for i = nl + 1, #lines do lines[i]:Hide() end
@@ -276,16 +293,7 @@ function W:Draw(R, project, px, py)
 	end
 
 	-- gates as two markers on the ground, one at each end: next yellow, coming orange, passed green
-	local function marker(x, y, color, alpha, r)
-		local prev
-		for k = 0, 8 do
-			local a = k / 8 * 2 * math.pi
-			local cx, cy = x + math.cos(a) * r, y + math.sin(a) * r
-			if prev then seg(prev[1], prev[2], 0.05, cx, cy, 0.05, color, alpha, 2.5) end
-			prev = { cx, cy }
-		end
-		seg(x, y, 0.05, x, y, 0.6, color, alpha, 3) -- a short stub so it reads from far away
-	end
+	local function marker(x, y, color, alpha) cylinder(project, x, y, color, alpha, dist(x, y)) end
 	local nextGate, idx = R:NextGate()
 	for i, g in ipairs(stage.gates) do
 		local d = dist(g.x, g.y) - zoom
@@ -303,15 +311,15 @@ function W:Draw(R, project, px, py)
 		local seq = R.seq
 		local label = (idx == 1 and R.state == "approach") and "START" or (idx == #seq and "FINISH" or ("CP " .. (idx - 1)))
 		local timeText = R.state == "approach" and (R.best and A.FormatTime(R.best.time) or "GO") or A.FormatTime(R:Elapsed())
-		txt(nextGate.x, nextGate.y, 1.6, label, YELLOW, 16)
-		txt(nextGate.x, nextGate.y, 2.6, timeText, WHITE, 20)
+		txt(nextGate.x, nextGate.y, CYL_HEIGHT - 1, label, YELLOW, 18)
+		txt(nextGate.x, nextGate.y, CYL_HEIGHT + 1, timeText, WHITE, 22)
 	end
 	-- the gate just passed shows the split for a moment: green faster, red slower
 	local split = R.lastSplit
 	if split and GetTime() - split.at < 3 then
 		local g = stage.gates[split.gate]
 		local d, c = A.FormatDelta(split.delta)
-		txt(g.x, g.y, 2.6, A.FormatTime(split.t) .. "  " .. d, c, 18)
+		txt(g.x, g.y, CYL_HEIGHT + 1, A.FormatTime(split.t) .. "  " .. d, c, 18)
 	end
 	-- the ghost: a light figure where your best run was at this time
 	if R.state == "running" then

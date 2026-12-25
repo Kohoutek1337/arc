@@ -339,6 +339,19 @@ def card(lua, ns):
     U.menu.checks[1].scripts.OnClick(U.menu.checks[1])
 
 
+def heights(lua, ns):
+    """ARC's own terrain data: Northshire has ground heights, smooth from yard to yard"""
+    H = ns.Heights
+    h = H.At(-8914, -136)  # Northshire Abbey
+    assert h is not None and 50 < h < 250, h
+    for x, y in [(-8800, -100), (-9000, -300), (-9460, 60)]:  # valley, mine side, Goldshire
+        a, b = H.At(x, y), H.At(x + 1, y)
+        assert a is not None and abs(a - b) < 3, (x, y, a, b)
+    assert H.At(0, 0) is None, "no data far away"
+    # with heights, a point on a hill is drawn higher than the flat plane would put it
+    # (the projection adds the ground height difference)
+
+
 def projection(lua, ns):
     """Drawcraft's camera model: a point straight ahead lands in the middle, left is left"""
     import math
@@ -377,6 +390,7 @@ def main():
     race(lua, ns)
     card(lua, ns)
     projection(lua, ns)
+    heights(lua, ns)
 
     # saved data from an earlier session is kept, missing parts are added
     lua, _ = start('ARC_DB = { settings = { trailView = true }, runs = { x = 1 } }')
