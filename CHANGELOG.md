@@ -1,5 +1,15 @@
 # ARC Changelog
 
+## 0.2.1
+
+### Changed
+- **No more flickering in the world**: when the camera tracker has no fresh picture for a frame, the last drawing stays instead of vanishing for that frame (the way Drawcraft does it).
+- **Hidden behind hills**: cylinders, labels and racing line chevrons that a hill hides are no longer drawn through it (using ARC's ground heights; trees and buildings are not in them yet). A cylinder partly behind a hill shows only its visible top.
+- **Clean race display**: one rounded card with a smoothly turning arrow to the next gate, gate name and distance, a big time, the split in a green or red pill and a progress bar over all checkpoints. Values glide instead of jumping. The road view is gone – the map is Trail View's job.
+- **Smoother lines everywhere** (world, minimap, Trail View, world map route, editor): soft-edged lines that no longer snap to the pixel grid, so they stop looking jagged and stepping when they move. Trail View and the rotating minimap turn with a smoothed facing.
+- **Minimap**: stage starts are ARC pins now; further away they wait at the minimap's edge in the right direction.
+- **World map pins** use the game's own map pin system, so they sit and scale right when you zoom.
+
 ## 0.2.0
 
 ### Added

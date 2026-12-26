@@ -82,10 +82,9 @@ Otro addon usa el marcador del mapa: sin dibujo en el mundo.
 Aquí no hay dibujo en el mundo: %s
 El dibujo en el suelo es gracias al seguimiento de cámara de Drawcraft. ¡Gracias, Drawcraft!
 %d de %d etapas con tiempo
-Mejor
 Clic: tarjeta de la etapa
 Aún no hay etapas en este mapa.
-Parcial
 Etapas en el mapa
 Punto de ruta
 Punto de ruta colocado: salida de %s.
+Checkpoint %d de %d

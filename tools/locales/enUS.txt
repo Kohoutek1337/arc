@@ -82,10 +82,9 @@ Another addon is using the map marker: no drawing in the world.
 No drawing in the world here: %s
 Drawing on the ground thanks to Drawcraft's camera tracker. Thank you, Drawcraft!
 %d of %d stages with a time
-Best
 Click: stage card
 No stages on this map yet.
-Split
 Stages on the map
 Waypoint
 Waypoint set: start of %s.
+Checkpoint %d of %d

@@ -82,10 +82,9 @@ Un autre addon utilise le marqueur de carte : pas de dessin dans le monde.
 Pas de dessin dans le monde ici : %s
 Le dessin au sol, on le doit au suivi de caméra de Drawcraft. Merci, Drawcraft !
 %d spéciales sur %d avec un temps
-Record
 Clic : carte de la spéciale
 Pas encore de spéciale sur cette carte.
-Intermédiaire
 Spéciales sur la carte
 Point de route
 Point de route placé : départ de %s.
+Checkpoint %d sur %d

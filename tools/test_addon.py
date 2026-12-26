@@ -49,6 +49,7 @@ function Widget:GetEffectiveScale() return 1 end
 function Widget:GetZoom() return 0 end
 function Widget:GetFrameLevel() return 1 end
 function Widget:SetSize(w, h) self.w, self.h = w, h end
+function Widget:SetWidth(w) self.w = w end
 local function widget() return setmetatable({ events = {}, scripts = {}, shown = true }, Widget) end
 function Widget:CreateTexture() return widget() end
 function Widget:CreateFontString() return widget() end
@@ -102,7 +103,8 @@ GAME_GLOBALS = ["print", "GetLocale", "SlashCmdList", "CreateFrame", "UIParent",
 
 def toc_files():
     toc = (ADDON / "ARC.toc").read_text(encoding="utf-8")
-    return [l.strip().replace("\\", "/") for l in toc.splitlines() if l.strip() and not l.startswith("#")]
+    return [l.strip().replace("\\", "/") for l in toc.splitlines()
+            if l.strip() and not l.startswith("#") and not l.strip().endswith(".xml")]
 
 
 def start(saved=None):
@@ -395,11 +397,9 @@ def worldmap(lua, ns):
     P.x = -8905
     R.Start(R, g.ARC_DB.stages.ns1)
     walk(lua, ns, -8890, -100, 5)
-    R.hud.fold.scripts.OnClick()
-    assert g.ARC_DB.settings.compactHUD is True
     walk(lua, ns, -8850, -100, 5)
     assert R.state == "finished", R.state
-    R.hud.fold.scripts.OnClick()
+    assert R.hud.again.shown, "Race again after the finish"
     R.Stop(R, True)
     g.C_Map = None
 

@@ -82,10 +82,9 @@ Un altro addon usa l'indicatore della mappa: niente disegno nel mondo.
 Qui niente disegno nel mondo: %s
 Il disegno sul terreno è merito del tracciamento della telecamera di Drawcraft. Grazie, Drawcraft!
 %d prove su %d con un tempo
-Record
 Clic: scheda della prova
 Ancora nessuna prova su questa mappa.
-Intermedio
 Prove sulla mappa
 Waypoint
 Waypoint impostato: partenza di %s.
+Checkpoint %d di %d

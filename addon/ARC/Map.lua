@@ -116,7 +116,10 @@ function P:Refresh()
 	local scale = (WorldMapFrame.GetCanvasScale and WorldMapFrame:GetCanvasScale()) or 1
 	local show = A.db.settings.mapPanel ~= false
 	local list = show and stagesOn(mapID) or {}
-	for i, e in ipairs(list) do
+	local key = tostring(mapID) .. tostring(show) .. tostring(selected) .. #list
+	if provider and self.lastKey ~= key then provider:RefreshAllData() end
+	self.lastKey = key
+	for i, e in ipairs(provider and {} or list) do
 		local p = pin(i)
 		p.stage = e.stage
 		p:SetScale(1 / scale)
@@ -125,7 +128,7 @@ function P:Refresh()
 		p.ring:SetColorTexture(e.stage == selected and YELLOW[1] or DARK[1], e.stage == selected and YELLOW[2] or DARK[2],
 			e.stage == selected and YELLOW[3] or DARK[3], 0.7)
 	end
-	for i = #list + 1, #pins do pins[i]:Hide() end
+	for i = (provider and 1 or #list + 1), #pins do pins[i]:Hide() end
 
 	-- the selected stage's route on the map
 	local n = 0
@@ -143,13 +146,13 @@ function P:Refresh()
 				n = n + 1
 				local l = lines[n]
 				if not l then
-					l = routeFrame:CreateLine(nil, "OVERLAY")
+					l = A.UI.Line(routeFrame, "OVERLAY")
 					lines[n] = l
 				end
 				l:SetStartPoint("TOPLEFT", routeFrame, x1, y1)
 				l:SetEndPoint("TOPLEFT", routeFrame, x2, y2)
-				l:SetColorTexture(BLUE[1], BLUE[2], BLUE[3], 0.95)
-				l:SetThickness(3 / scale)
+				l:SetVertexColor(BLUE[1], BLUE[2], BLUE[3], 0.95)
+				l:SetThickness(4 / scale)
 				l:Show()
 			end
 		end
@@ -200,8 +203,56 @@ function P:RefreshPanel(mapID, list)
 	panel:SetSize(220, 54 + math.max(1, #list) * 32)
 end
 
+-- Blizzard's map pin system: a data provider and a pin mixin (MapPins.xml holds the template)
+ARC_StagePinMixin = CreateFromMixins and MapCanvasPinMixin and CreateFromMixins(MapCanvasPinMixin) or {}
+function ARC_StagePinMixin:OnLoad()
+	if self.SetScalingLimits then self:SetScalingLimits(1, 1.0, 1.3) end
+	if self.UseFrameLevelType then self:UseFrameLevelType("PIN_FRAME_LEVEL_AREA_POI") end
+end
+function ARC_StagePinMixin:OnAcquired(stage, u, v)
+	self.stage = stage
+	self:SetPosition(u, v)
+	local sel = stage == selected
+	self.Ring:SetVertexColor(sel and YELLOW[1] or DARK[1], sel and YELLOW[2] or DARK[2], sel and YELLOW[3] or DARK[3], 0.85)
+end
+function ARC_StagePinMixin:OnMouseEnter()
+	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+	local s = self.stage
+	GameTooltip:AddLine(s.name, YELLOW[1], YELLOW[2], YELLOW[3])
+	GameTooltip:AddLine(("%s · %d %s"):format(A.STAGE_TYPE_NAME[s.type] or s.type, #s.gates, T["gates"]), 1, 1, 1)
+	GameTooltip:AddLine(T["Best: %s"]:format(bestText(s)), 1, 1, 1)
+	GameTooltip:AddLine(T["Click: stage card"], 0.6, 0.6, 0.6)
+	GameTooltip:Show()
+end
+function ARC_StagePinMixin:OnMouseLeave() GameTooltip:Hide() end
+function ARC_StagePinMixin:OnMouseClickAction() P:Select(self.stage) end
+ARC_StagePinMixin.OnClick = ARC_StagePinMixin.OnMouseClickAction
+
+local provider
+local function makeProvider()
+	if not (MapCanvasDataProviderMixin and CreateFromMixins and WorldMapFrame.AddDataProvider) then return end
+	-- only if our pin template could be built (it needs Blizzard's map pin template)
+	if C_XMLUtil and C_XMLUtil.GetTemplateInfo then
+		local ok, info = pcall(C_XMLUtil.GetTemplateInfo, "ARC_StagePinTemplate")
+		if not ok or not info then return end
+	end
+	local dp = CreateFromMixins(MapCanvasDataProviderMixin)
+	function dp:RemoveAllData() self:GetMap():RemoveAllPinsByTemplate("ARC_StagePinTemplate") end
+	function dp:RefreshAllData()
+		self:RemoveAllData()
+		if A.db.settings.mapPanel == false then return end
+		for _, e in ipairs(stagesOn(self:GetMap():GetMapID())) do
+			self:GetMap():AcquirePin("ARC_StagePinTemplate", e.stage, e.u, e.v)
+		end
+	end
+	function dp:OnMapChanged() self:RefreshAllData() end
+	WorldMapFrame:AddDataProvider(dp)
+	return dp
+end
+
 function P:Init()
 	if overlay or not WorldMapFrame or not WorldMapFrame.ScrollContainer then return end
+	provider = makeProvider()
 	local canvas = WorldMapFrame.ScrollContainer.Child
 	overlay = CreateFrame("Frame", nil, canvas)
 	overlay:SetAllPoints(canvas)

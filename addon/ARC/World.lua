@@ -78,13 +78,13 @@ local function L(a, b, c, d, color, alpha, thick)
 	nl = nl + 1
 	local l = lines[nl]
 	if not l then
-		l = overlay:CreateLine(nil, "ARTWORK")
+		l = A.UI.Line(overlay)
 		lines[nl] = l
 	end
 	l:SetStartPoint("BOTTOMLEFT", overlay, a, b)
 	l:SetEndPoint("BOTTOMLEFT", overlay, c, d)
-	l:SetColorTexture(color[1], color[2], color[3], alpha)
-	l:SetThickness(thick)
+	l:SetVertexColor(color[1], color[2], color[3], alpha)
+	l:SetThickness(thick * 1.4) -- the soft edge takes a little of the width
 	l:Show()
 end
 
@@ -108,12 +108,19 @@ end
 -- the foot and one on top. d = distance from the camera in yards (for its thickness on screen).
 local CYL_HEIGHT, CYL_RADIUS = 6, 0.35
 local function cylinder(project, x, y, color, alpha, d)
-	local bx, by = project(x, y, 0)
+	-- only the part a hill doesn't hide: from the lowest visible height up
+	local from
+	local vis = W.visible
+	for _, h in ipairs({ 0, 1.5, 3, 4.5, CYL_HEIGHT }) do
+		if not vis or vis(x, y, h) then from = h; break end
+	end
+	if not from then return end
+	local bx, by = project(x, y, from)
 	local tx, ty = project(x, y, CYL_HEIGHT)
 	if not bx or not tx then return end
 	local k = 1100 / math.max(3, d) -- pixels per yard, about
 	L(bx, by, tx, ty, color, alpha * 0.85, math.max(3, 2 * CYL_RADIUS * k))
-	for _, h in ipairs({ 0, CYL_HEIGHT }) do
+	for _, h in ipairs(from == 0 and { 0, CYL_HEIGHT } or { CYL_HEIGHT }) do
 		local prev
 		for i = 0, 10 do
 			local a = i / 10 * 2 * math.pi
@@ -162,8 +169,10 @@ function W:Frame(elapsed)
 		A.say(T["No drawing in the world here: %s"], self.problem)
 		return hideAll()
 	end
-	if not state then return hideAll() end
+	if state == false then return hideAll() end -- no camera here (the tracker says why)
+	if not state then return end -- no fresh camera this frame: keep the last picture (no flicker)
 	-- the tracker's world is the continent's map; ARC's comes from UnitPosition. Line them up.
+	-- They are the same up to rounding, so small differences are ignored (they would jitter).
 	local ux, uy = UnitPosition("player")
 	local ox, oy, swap = 0, 0, false
 	if ux and tpx then
@@ -171,16 +180,45 @@ function W:Frame(elapsed)
 		if math.abs(ox) + math.abs(oy) > 50 and math.abs(tpx - uy) + math.abs(tpy - ux) < 50 then
 			swap, ox, oy = true, tpx - uy, tpy - ux
 		end
+		if math.abs(ox) + math.abs(oy) < 3 then ox, oy = 0, 0 end
 	end
 	-- stand everything on the real ground: height above the ground under you
 	local At = A.Heights and A.Heights.At
 	local g0 = At and ux and At(ux, uy)
-	local function project(x, y, h)
-		local lift = h or 0
-		if g0 then lift = lift + ((At(x, y) or g0) - g0) end
-		if swap then x, y = y, x end
-		return Tracker.Project(x + ox, y + oy, lift)
+	local function lift(x, y, h)
+		local l = h or 0
+		if g0 then l = l + ((At(x, y) or g0) - g0) end
+		return l
 	end
+	local function project(x, y, h)
+		local l = lift(x, y, h)
+		if swap then x, y = y, x end
+		return Tracker.Project(x + ox, y + oy, l)
+	end
+	-- can the camera see this point, or is a hill in the way? (ARC's heights; trees and
+	-- buildings are not in them). Walks the sight line in ~3 yard steps.
+	local frame = Tracker.Frame and Tracker.Frame()
+	local _, _, _, tz = Tracker.Pose()
+	local camX, camY, camZ
+	if frame and frame.o and tz and g0 then
+		camX, camY, camZ = frame.o[1] - ox, frame.o[2] - oy, frame.o[3]
+		if swap then camX, camY = camY, camX end
+	end
+	local function visible(x, y, h)
+		if not camX then return true end
+		local qz = tz + lift(x, y, h)
+		local dx, dy = x - camX, y - camY
+		local len = math.sqrt(dx * dx + dy * dy)
+		local steps = math.min(60, math.floor(len / 3))
+		for i = 1, steps - 1 do
+			local t = i / steps
+			local sx, sy = camX + dx * t, camY + dy * t
+			local ground = At(sx, sy)
+			if ground and tz + (ground - g0) > camZ + (qz - camZ) * t + 0.4 then return false end
+		end
+		return true
+	end
+	self.visible = visible
 	if racing then
 		self:Draw(R, project, ux or 0, uy or 0)
 	else
@@ -201,6 +239,7 @@ function W:DrawEditor(E, project, px, py)
 		L(x1, y1, x2, y2, color, alpha, thick or math.max(1.5, math.min(8, 90 / ((dist(ax, ay) + dist(bx, by)) / 2))))
 	end
 	local function txt(x, y, h, text, color, size)
+		if W.visible and not W.visible(x, y, h) then return end
 		local sx, sy = project(x, y, h)
 		if sx then Txt(sx, sy, text, color, size * 30 / dist(x, y)) end
 	end
@@ -256,6 +295,7 @@ function W:Draw(R, project, px, py)
 		L(x1, y1, x2, y2, color, alpha, thick or math.max(1.5, math.min(8, 90 / d)))
 	end
 	local function txt(x, y, h, text, color, size)
+		if W.visible and not W.visible(x, y, h) then return end
 		local sx, sy = project(x, y, h)
 		if sx then Txt(sx, sy, text, color, size * 30 / dist(x, y)) end
 	end
@@ -281,8 +321,11 @@ function W:Draw(R, project, px, py)
 					local cx, cy = a[1] + ux * t, a[2] + uy * t
 					local col = (danger and walked + t < 30) and RED or YELLOW
 					local lx, ly = -uy * 0.9, ux * 0.9
-					seg(cx - ux * 0.9 + lx, cy - uy * 0.9 + ly, 0.05, cx, cy, 0.05, col, 0.85)
-					seg(cx - ux * 0.9 - lx, cy - uy * 0.9 - ly, 0.05, cx, cy, 0.05, col, 0.85)
+					if W.visible and not W.visible(cx, cy, 0.1) then col = nil end
+					if col then
+						seg(cx - ux * 0.9 + lx, cy - uy * 0.9 + ly, 0.05, cx, cy, 0.05, col, 0.85)
+						seg(cx - ux * 0.9 - lx, cy - uy * 0.9 - ly, 0.05, cx, cy, 0.05, col, 0.85)
+					end
 					t = t + CHEVRON_STEP
 				end
 				carry = len - (t - CHEVRON_STEP)

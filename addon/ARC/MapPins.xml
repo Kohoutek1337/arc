@@ -1,0 +1,17 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<!-- ARC stage pin on the world map (Blizzard's map pin system keeps it in place and sized) -->
+	<Frame name="ARC_StagePinTemplate" inherits="MapCanvasPinTemplate" mixin="ARC_StagePinMixin" virtual="true">
+		<Size x="26" y="26"/>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture parentKey="Ring" file="Interface\AddOns\ARC\Media\circle.tga">
+					<Size x="34" y="34"/>
+					<Anchors><Anchor point="CENTER"/></Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<Texture parentKey="Icon" file="Interface\AddOns\ARC\Media\pin.tga" setAllPoints="true"/>
+			</Layer>
+		</Layers>
+	</Frame>
+</Ui>

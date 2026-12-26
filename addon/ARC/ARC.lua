@@ -1,9 +1,9 @@
--- ARC 0.2.0
+-- ARC 0.2.1
 -- ARC - Azeroth Rally Championship. Core: saved data, settings and the /rally command.
 local ADDON, A = ...
 local T = A.T
 
-local VERSION = "0.2.0"
+local VERSION = "0.2.1"
 A.VERSION = VERSION
 
 -- Saved data. Account-wide: settings and every run. Per character: league and progress.

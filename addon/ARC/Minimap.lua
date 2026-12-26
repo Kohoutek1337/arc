@@ -66,7 +66,7 @@ local function segment(c, view, ax, ay, bx, by, color, alpha, thick)
 	c.used = c.used + 1
 	local l = c.lines[c.used]
 	if not l then
-		l = c:CreateLine(nil, "OVERLAY")
+		l = A.UI.Line(c, "OVERLAY")
 		c.lines[c.used] = l
 	end
 	l:SetStartPoint("CENTER", c, x1, y1)
@@ -75,8 +75,8 @@ local function segment(c, view, ax, ay, bx, by, color, alpha, thick)
 		local d = math.sqrt(((x1 + x2) / 2) ^ 2 + ((y1 + y2) / 2) ^ 2) / view.r
 		alpha = alpha * math.max(0, 1 - d * d)
 	end
-	l:SetColorTexture(color[1], color[2], color[3], alpha)
-	l:SetThickness(thick)
+	l:SetVertexColor(color[1], color[2], color[3], alpha)
+	l:SetThickness(thick * 1.4)
 	l:Show()
 end
 
@@ -146,8 +146,15 @@ end
 
 local mini, trail
 
+local lastT
 function M:Draw()
 	local gates, path, nextGate, gx, gy = content()
+	-- a smoothed facing, so turning views glide instead of stepping
+	local now = GetTime()
+	local dt = lastT and math.min(0.1, now - lastT) or 0.016
+	lastT = now
+	local f = GetPlayerFacing and GetPlayerFacing()
+	if f then M.face = A.UI.EaseAngle(M.face, f, dt, 18) end
 	local px, py = UnitPosition("player")
 	local s = A.db and A.db.settings or {}
 
@@ -159,23 +166,40 @@ function M:Draw()
 			local yards = ((IsIndoors and IsIndoors()) and INDOOR or OUTDOOR)[zoom] or 466
 			local radius = Minimap:GetWidth() / 2
 			local k = radius / (yards / 2)
-			local rot = (GetCVar and GetCVar("rotateMinimap") == "1") and (GetPlayerFacing and GetPlayerFacing() or 0) or 0
+			local rot = (GetCVar and GetCVar("rotateMinimap") == "1") and (M.face or 0) or 0
 			local view = makeView(px, py, k, rot, radius - 2)
 			if gates then
 				drawTrack(mini, view, gates, path, nextGate, gx, gy, k)
-			elseif A.db and A.db.stages then
-				-- not racing: the starts of stages nearby, as small yellow diamonds
-				local r = 4 / k
+			end
+			-- not racing or editing: the starts of stages as ARC pins (at the edge when further away)
+			local used = 0
+			if not gates and A.db and A.db.stages then
 				for _, st in pairs(A.db.stages) do
 					local g = st.gates and st.gates[1]
 					if g then
-						segment(mini, view, g.x - r, g.y, g.x, g.y + r, YELLOW, 1, 2.5)
-						segment(mini, view, g.x, g.y + r, g.x + r, g.y, YELLOW, 1, 2.5)
-						segment(mini, view, g.x + r, g.y, g.x, g.y - r, YELLOW, 1, 2.5)
-						segment(mini, view, g.x, g.y - r, g.x - r, g.y, YELLOW, 1, 2.5)
+						local d = math.sqrt((g.x - px) ^ 2 + (g.y - py) ^ 2)
+						if d < 1500 then
+							local sx, sy = view.at(g.x, g.y)
+							local r = math.sqrt(sx * sx + sy * sy)
+							local edge = r > radius - 9
+							if edge then sx, sy = sx / r * (radius - 9), sy / r * (radius - 9) end
+							used = used + 1
+							local t = mini.pins[used]
+							if not t then
+								t = mini:CreateTexture(nil, "OVERLAY")
+								t:SetTexture("Interface\\AddOns\\ARC\\Media\\pin.tga")
+								mini.pins[used] = t
+							end
+							t:ClearAllPoints()
+							t:SetPoint("CENTER", mini, "CENTER", sx, sy)
+							t:SetSize(edge and 13 or 18, edge and 13 or 18)
+							t:SetAlpha(edge and 0.75 or 1)
+							t:Show()
+						end
 					end
 				end
 			end
+			for i = used + 1, #mini.pins do mini.pins[i]:Hide() end
 		end
 		finish(mini)
 	end
@@ -186,7 +210,7 @@ function M:Draw()
 		local on = gates and px and s.trailView
 		if on then
 			local k = (TRAIL_SIZE / 2) / TRAIL_YARDS
-			local view = makeView(px, py, k, GetPlayerFacing and GetPlayerFacing() or 0, TRAIL_SIZE / 2, true)
+			local view = makeView(px, py, k, M.face or 0, TRAIL_SIZE / 2, true)
 			drawTrack(trail, view, gates, path, nextGate, gx, gy, k, true)
 			trail:SetAlpha((InCombatLockdown and InCombatLockdown()) and 0.3 or 0.9)
 		end
@@ -197,6 +221,7 @@ end
 function M:Init()
 	if Minimap and not mini then
 		mini = canvas(Minimap)
+		mini.pins = {}
 		mini:SetAllPoints(Minimap)
 		mini:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 5)
 	end

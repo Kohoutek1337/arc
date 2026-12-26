@@ -92,13 +92,12 @@ if locale == "deDE" then
 	L["No drawing in the world here: %s"] = "Hier kein Zeichnen in der Welt: %s"
 	L["Drawing on the ground thanks to Drawcraft's camera tracker. Thank you, Drawcraft!"] = "Das Zeichnen am Boden verdanken wir der Kamera-Verfolgung von Drawcraft. Danke, Drawcraft!"
 	L["%d of %d stages with a time"] = "%d von %d Stages mit Zeit"
-	L["Best"] = "Bestzeit"
 	L["Click: stage card"] = "Klick: Stage-Karte"
 	L["No stages on this map yet."] = "Noch keine Stages auf dieser Karte."
-	L["Split"] = "Zwischenzeit"
 	L["Stages on the map"] = "Stages auf der Karte"
 	L["Waypoint"] = "Wegpunkt"
 	L["Waypoint set: start of %s."] = "Wegpunkt gesetzt: Start von %s."
+	L["Checkpoint %d of %d"] = "Checkpoint %d von %d"
 end
 if locale == "esES" then
 	L["Commands:"] = "Comandos:"
@@ -185,13 +184,12 @@ if locale == "esES" then
 	L["No drawing in the world here: %s"] = "Aquí no hay dibujo en el mundo: %s"
 	L["Drawing on the ground thanks to Drawcraft's camera tracker. Thank you, Drawcraft!"] = "El dibujo en el suelo es gracias al seguimiento de cámara de Drawcraft. ¡Gracias, Drawcraft!"
 	L["%d of %d stages with a time"] = "%d de %d etapas con tiempo"
-	L["Best"] = "Mejor"
 	L["Click: stage card"] = "Clic: tarjeta de la etapa"
 	L["No stages on this map yet."] = "Aún no hay etapas en este mapa."
-	L["Split"] = "Parcial"
 	L["Stages on the map"] = "Etapas en el mapa"
 	L["Waypoint"] = "Punto de ruta"
 	L["Waypoint set: start of %s."] = "Punto de ruta colocado: salida de %s."
+	L["Checkpoint %d of %d"] = "Checkpoint %d de %d"
 end
 if locale == "frFR" then
 	L["Commands:"] = "Commandes :"
@@ -278,13 +276,12 @@ if locale == "frFR" then
 	L["No drawing in the world here: %s"] = "Pas de dessin dans le monde ici : %s"
 	L["Drawing on the ground thanks to Drawcraft's camera tracker. Thank you, Drawcraft!"] = "Le dessin au sol, on le doit au suivi de caméra de Drawcraft. Merci, Drawcraft !"
 	L["%d of %d stages with a time"] = "%d spéciales sur %d avec un temps"
-	L["Best"] = "Record"
 	L["Click: stage card"] = "Clic : carte de la spéciale"
 	L["No stages on this map yet."] = "Pas encore de spéciale sur cette carte."
-	L["Split"] = "Intermédiaire"
 	L["Stages on the map"] = "Spéciales sur la carte"
 	L["Waypoint"] = "Point de route"
 	L["Waypoint set: start of %s."] = "Point de route placé : départ de %s."
+	L["Checkpoint %d of %d"] = "Checkpoint %d sur %d"
 end
 if locale == "itIT" then
 	L["Commands:"] = "Comandi:"
@@ -371,13 +368,12 @@ if locale == "itIT" then
 	L["No drawing in the world here: %s"] = "Qui niente disegno nel mondo: %s"
 	L["Drawing on the ground thanks to Drawcraft's camera tracker. Thank you, Drawcraft!"] = "Il disegno sul terreno è merito del tracciamento della telecamera di Drawcraft. Grazie, Drawcraft!"
 	L["%d of %d stages with a time"] = "%d prove su %d con un tempo"
-	L["Best"] = "Record"
 	L["Click: stage card"] = "Clic: scheda della prova"
 	L["No stages on this map yet."] = "Ancora nessuna prova su questa mappa."
-	L["Split"] = "Intermedio"
 	L["Stages on the map"] = "Prove sulla mappa"
 	L["Waypoint"] = "Waypoint"
 	L["Waypoint set: start of %s."] = "Waypoint impostato: partenza di %s."
+	L["Checkpoint %d of %d"] = "Checkpoint %d di %d"
 end
 if locale == "ptBR" then
 	L["Commands:"] = "Comandos:"
@@ -464,13 +460,12 @@ if locale == "ptBR" then
 	L["No drawing in the world here: %s"] = "Sem desenho no mundo aqui: %s"
 	L["Drawing on the ground thanks to Drawcraft's camera tracker. Thank you, Drawcraft!"] = "O desenho no chão é graças ao rastreamento de câmera do Drawcraft. Obrigado, Drawcraft!"
 	L["%d of %d stages with a time"] = "%d de %d etapas com tempo"
-	L["Best"] = "Recorde"
 	L["Click: stage card"] = "Clique: cartão da etapa"
 	L["No stages on this map yet."] = "Ainda não há etapas neste mapa."
-	L["Split"] = "Parcial"
 	L["Stages on the map"] = "Etapas no mapa"
 	L["Waypoint"] = "Ponto de rota"
 	L["Waypoint set: start of %s."] = "Ponto de rota definido: largada de %s."
+	L["Checkpoint %d of %d"] = "Checkpoint %d de %d"
 end
 if locale == "ruRU" then
 	L["Commands:"] = "Команды:"
@@ -557,12 +552,11 @@ if locale == "ruRU" then
 	L["No drawing in the world here: %s"] = "Здесь нет рисования в мире: %s"
 	L["Drawing on the ground thanks to Drawcraft's camera tracker. Thank you, Drawcraft!"] = "Рисование на земле — благодаря отслеживанию камеры из Drawcraft. Спасибо, Drawcraft!"
 	L["%d of %d stages with a time"] = "Этапов со временем: %d из %d"
-	L["Best"] = "Рекорд"
 	L["Click: stage card"] = "Клик: карточка этапа"
 	L["No stages on this map yet."] = "На этой карте пока нет этапов."
-	L["Split"] = "Отсечка"
 	L["Stages on the map"] = "Этапы на карте"
 	L["Waypoint"] = "Точка пути"
 	L["Waypoint set: start of %s."] = "Точка пути: старт этапа %s."
+	L["Checkpoint %d of %d"] = "Чекпоинт %d из %d"
 end
 for k, v in pairs(L) do rawset(T, k, v) end

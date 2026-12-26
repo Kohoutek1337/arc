@@ -218,58 +218,25 @@ function R:Finish(t)
 end
 
 -- HUD -------------------------------------------------------------------------------------------
--- Like the "Kompakt" sketch: a yellow band with the next gate and its distance, the road ahead
--- turning with you (you are the red arrow in the lower third), and a bottom row with the time,
--- the whole course in small and the split against your best. The "-" button folds the road
--- view away (compact: band and bottom row only). Drag it anywhere; X stops the race.
+-- One clean card: an arrow to the next gate, its name and distance; your time with the split
+-- against your best in a coloured pill; a progress bar over all checkpoints. Values glide
+-- instead of jumping. Drag it anywhere; the x stops the race. The map lives in Trail View.
 
-local function label(parent, template, justify)
-	local f = parent:CreateFontString(nil, "OVERLAY", template)
-	f:SetJustifyH(justify or "CENTER")
-	return f
-end
+local UI = A.UI
+local CARD_W, CARD_H = 280, 132
 
-local W_HUD, ROAD_H = 300, 210
-local INK, PAPER, ROAD, ROADLINE = { 0.11, 0.14, 0.12 }, { 0.80, 0.83, 0.71 }, { 0.90, 0.84, 0.68 }, { 0.75, 0.66, 0.46 }
-local ORANGE, PLAYER = { 1, 0.55, 0.15 }, { 0.78, 0.2, 0.12 }
-
-local function pool(parent)
-	local p = { parent = parent, n = 0 }
-	function p:begin() self.n = 0 end
-	function p:line(x1, y1, x2, y2, c, a, t)
-		self.n = self.n + 1
-		local l = self[self.n]
-		if not l then
-			l = self.parent:CreateLine(nil, "ARTWORK")
-			self[self.n] = l
-		end
-		l:SetStartPoint("CENTER", self.parent, x1, y1)
-		l:SetEndPoint("CENTER", self.parent, x2, y2)
-		l:SetColorTexture(c[1], c[2], c[3], a)
-		l:SetThickness(t)
-		l:Show()
-	end
-	function p:finish() for i = self.n + 1, #self do self[i]:Hide() end end
-	return p
-end
-
--- the racing line, one point every ~3 yards (lighter to draw)
-local function simplify(stage)
-	local pts, last = {}, nil
-	local src = stage.line
-	if not src or #src < 2 then
-		src = {}
-		for _, g in ipairs(stage.gates) do table.insert(src, { g.x, g.y }) end
-		if stage.type == "circuit" then table.insert(src, { stage.gates[1].x, stage.gates[1].y }) end
-	end
-	for _, p in ipairs(src) do
-		if not last or (p[1] - last[1]) ^ 2 + (p[2] - last[2]) ^ 2 >= 9 then
-			table.insert(pts, p)
-			last = p
-		end
-	end
-	if src[#src] ~= last then table.insert(pts, src[#src]) end
-	return pts
+local function pillButton(parent, text, w, onClick)
+	local b = CreateFrame("Button", nil, parent)
+	b:SetSize(w, 26)
+	local p = UI.Pill(b, 26, UI.YELLOW, 1)
+	p:SetAllPoints()
+	local t = UI.Text(b, 15, UI.INK, "CENTER")
+	t:SetPoint("CENTER")
+	t:SetText(text)
+	b:SetScript("OnClick", onClick)
+	b:SetScript("OnEnter", function() p:SetColor({ 1, 0.9, 0.5 }, 1) end)
+	b:SetScript("OnLeave", function() p:SetColor(UI.YELLOW, 1) end)
+	return b
 end
 
 function R:ShowHUD()
@@ -277,7 +244,8 @@ function R:ShowHUD()
 	if not h then
 		h = CreateFrame("Frame", "ARC_RaceHUD", UIParent)
 		self.hud = h
-		h:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -220, -40)
+		h:SetSize(CARD_W, CARD_H)
+		h:SetPoint("TOP", UIParent, "TOP", 0, -40)
 		h:SetFrameStrata("MEDIUM")
 		h:SetMovable(true)
 		h:EnableMouse(true)
@@ -285,100 +253,74 @@ function R:ShowHUD()
 		h:SetScript("OnDragStart", h.StartMoving)
 		h:SetScript("OnDragStop", h.StopMovingOrSizing)
 		h:SetClampedToScreen(true)
-		local bg = h:CreateTexture(nil, "BACKGROUND")
-		bg:SetAllPoints()
-		bg:SetColorTexture(INK[1], INK[2], INK[3], 0.92)
+		UI.Round(h, 12, UI.PANEL, 0.88)
+		h.accent = UI.Pill(h, 4, UI.YELLOW, 1)
+		h.accent:SetWidth(44)
+		h.accent:SetPoint("TOP", 0, -6)
 
-		-- band
-		h.band = CreateFrame("Frame", nil, h)
-		h.band:SetPoint("TOPLEFT")
-		h.band:SetPoint("TOPRIGHT")
-		h.band:SetHeight(56)
-		h.bandBg = h.band:CreateTexture(nil, "BACKGROUND")
-		h.bandBg:SetAllPoints()
-		h.arrowBox = CreateFrame("Frame", nil, h.band)
-		h.arrowBox:SetSize(44, 44)
-		h.arrowBox:SetPoint("LEFT", 8, 0)
-		h.arrow = pool(h.arrowBox)
-		h.what = label(h.band, "GameFontNormalHuge", "LEFT")
-		h.what:SetPoint("TOPLEFT", 58, -8)
-		h.what:SetTextColor(INK[1], INK[2], INK[3])
-		h.sub = label(h.band, "GameFontNormal", "LEFT")
+		-- row 1: arrow, next gate, distance
+		h.dial = h:CreateTexture(nil, "ARTWORK")
+		h.dial:SetTexture(UI.MEDIA .. "circle.tga")
+		h.dial:SetSize(36, 36)
+		h.dial:SetPoint("TOPLEFT", 14, -16)
+		h.dial:SetVertexColor(UI.YELLOW[1], UI.YELLOW[2], UI.YELLOW[3])
+		h.arrow = h:CreateTexture(nil, "OVERLAY")
+		h.arrow:SetTexture(UI.MEDIA .. "arrow.tga")
+		h.arrow:SetSize(24, 24)
+		h.arrow:SetPoint("CENTER", h.dial)
+		h.arrow:SetVertexColor(UI.INK[1], UI.INK[2], UI.INK[3])
+		UI.Smooth(h.arrow)
+		h.what = UI.Text(h, 21, UI.YELLOW)
+		h.what:SetPoint("TOPLEFT", h.dial, "TOPRIGHT", 10, 1)
+		h.sub = UI.Text(h, 12, UI.MUTED)
 		h.sub:SetPoint("TOPLEFT", h.what, "BOTTOMLEFT", 0, -2)
-		h.sub:SetTextColor(INK[1], INK[2], INK[3])
-		h.dist = label(h.band, "GameFontNormalHuge", "RIGHT")
-		h.dist:SetPoint("RIGHT", -34, 0)
-		h.dist:SetTextColor(INK[1], INK[2], INK[3])
+		h.sub:SetWidth(150)
+		h.dist = UI.Text(h, 21, UI.WHITE, "RIGHT")
+		h.dist:SetPoint("TOPRIGHT", -30, -20)
 
-		-- the road ahead
-		h.road = CreateFrame("Frame", nil, h)
-		h.road:SetPoint("TOPLEFT", h.band, "BOTTOMLEFT")
-		h.road:SetPoint("TOPRIGHT", h.band, "BOTTOMRIGHT")
-		h.road:SetHeight(ROAD_H)
-		h.road:SetClipsChildren(true)
-		local paper = h.road:CreateTexture(nil, "BACKGROUND")
-		paper:SetAllPoints()
-		paper:SetColorTexture(PAPER[1], PAPER[2], PAPER[3], 0.95)
-		h.roadLines = pool(h.road)
+		-- row 2: time and split
+		h.time = UI.Text(h, 40, UI.WHITE)
+		h.time:SetPoint("TOPLEFT", 14, -60)
+		h.pill = UI.Pill(h, 26, UI.GREEN, 1)
+		h.pill:SetWidth(78)
+		h.pill:SetPoint("TOPRIGHT", -14, -68)
+		h.pillText = UI.Text(h.pill, 16, UI.WHITE, "CENTER")
+		h.pillText:SetPoint("CENTER")
+		h.bestText = UI.Text(h, 13, UI.MUTED, "RIGHT")
+		h.bestText:SetPoint("TOPRIGHT", -16, -74)
 
-		-- bottom row
-		h.bottom = CreateFrame("Frame", nil, h)
-		h.bottom:SetPoint("BOTTOMLEFT")
-		h.bottom:SetPoint("BOTTOMRIGHT")
-		h.bottom:SetHeight(66)
-		h.time = label(h.bottom, "NumberFontNormalHuge", "LEFT")
-		h.time:SetPoint("LEFT", 12, 0)
-		h.overview = CreateFrame("Frame", nil, h.bottom)
-		h.overview:SetSize(56, 56)
-		h.overview:SetPoint("CENTER", 22, 0)
-		h.overLines = pool(h.overview)
-		h.deltaLabel = label(h.bottom, "GameFontHighlightSmall", "RIGHT")
-		h.deltaLabel:SetPoint("TOPRIGHT", -12, -10)
-		h.deltaLabel:SetText(T["Split"])
-		h.delta = label(h.bottom, "GameFontNormalHuge", "RIGHT")
-		h.delta:SetPoint("BOTTOMRIGHT", -12, 10)
+		-- row 3: progress over all checkpoints
+		h.track = UI.Pill(h, 6, { 1, 1, 1 }, 0.12)
+		h.track:SetWidth(CARD_W - 28)
+		h.track:SetPoint("BOTTOMLEFT", 14, 14)
+		h.fill = UI.Pill(h, 6, UI.YELLOW, 1)
+		h.fill:SetPoint("LEFT", h.track, "LEFT")
+		h.fill:SetWidth(6)
+		h.lap = UI.Text(h, 12, UI.MUTED, "RIGHT")
+		h.lap:SetPoint("BOTTOMRIGHT", h.track, "TOPRIGHT", 0, 4)
 
-		-- buttons
-		local stop = CreateFrame("Button", nil, h, "UIPanelCloseButton")
-		stop:SetPoint("TOPRIGHT", 2, 2)
-		stop:SetScript("OnClick", function() R:Stop() end)
-		h.fold = CreateFrame("Button", nil, h, "UIPanelButtonTemplate")
-		h.fold:SetSize(22, 18)
-		h.fold:SetPoint("BOTTOMRIGHT", h.band, "BOTTOMRIGHT", -6, 4)
-		h.fold:SetScript("OnClick", function()
-			A.db.settings.compactHUD = not A.db.settings.compactHUD
-			R:LayoutHUD()
-		end)
-		h.again = CreateFrame("Button", nil, h, "UIPanelButtonTemplate")
-		h.again:SetSize(130, 22)
-		h.again:SetPoint("TOP", h, "BOTTOM", 0, -4)
-		h.again:SetText(T["Race again"])
-		h.again:SetScript("OnClick", function() local s = R.stage; R:Stop(true); R:Start(s) end)
+		-- close
+		local x = CreateFrame("Button", nil, h)
+		x:SetSize(18, 18)
+		x:SetPoint("TOPRIGHT", -8, -8)
+		local xt = UI.Text(x, 16, UI.MUTED, "CENTER")
+		xt:SetPoint("CENTER")
+		xt:SetText("x")
+		x:SetScript("OnClick", function() R:Stop() end)
+		x:SetScript("OnEnter", function() xt:SetTextColor(1, 1, 1) end)
+		x:SetScript("OnLeave", function() xt:SetTextColor(UI.MUTED[1], UI.MUTED[2], UI.MUTED[3]) end)
+
+		h.again = pillButton(h, T["Race again"], 140, function() local s = R.stage; R:Stop(true); R:Start(s) end)
+		h.again:SetPoint("TOP", h, "BOTTOM", 0, -6)
 		h.again:Hide()
-		h.flash = label(UIParent, "GameFontNormalHuge")
-		h.flash:SetPoint("CENTER", UIParent, "CENTER", 0, 160)
+		h.flash = UI.Text(UIParent, 44, UI.WHITE, "CENTER", "OUTLINE")
+		h.flash:SetPoint("CENTER", UIParent, "CENTER", 0, 170)
 		h.flash:Hide()
-		h:SetScript("OnUpdate", function() R:Update(); R:UpdateHUD() end)
+		h:SetScript("OnUpdate", function(_, dt) R:Update(); R:UpdateHUD(dt) end)
 	end
-	self.simple = simplify(self.stage)
-	-- bounds for the small overview
-	local x0, x1, y0, y1 = math.huge, -math.huge, math.huge, -math.huge
-	for _, p in ipairs(self.simple) do
-		x0, x1 = math.min(x0, p[1]), math.max(x1, p[1])
-		y0, y1 = math.min(y0, p[2]), math.max(y1, p[2])
-	end
-	self.bounds = { x0 = x0, x1 = x1, y0 = y0, y1 = y1 }
-	self:LayoutHUD()
+	h.ease = {}
 	h:Show()
-	self:UpdateHUD()
-end
-
-function R:LayoutHUD()
-	local h = self.hud
-	local compact = A.db.settings.compactHUD
-	h.road:SetShown(not compact)
-	h.fold:SetText(compact and "+" or "-")
-	h:SetSize(W_HUD, 56 + (compact and 0 or ROAD_H) + 66)
+	self:UpdateHUD(0)
 end
 
 function R:Flash(text, color)
@@ -386,174 +328,95 @@ function R:Flash(text, color)
 	if not f then return end
 	f:SetText(text)
 	f:SetTextColor(color[1], color[2], color[3])
+	f:SetAlpha(1)
 	f:Show()
 	self.flashAt = GetTime()
 end
 
--- an arrow in the band pointing to (x, y), relative to the way you face
-local function bandArrow(h, x, y)
-	h.arrow:begin()
-	local px, py = position()
-	local f = GetPlayerFacing and GetPlayerFacing()
-	if px and f then
-		local b = math.atan2(y - py, x - px) - f -- 0 = straight ahead, positive = to the left
-		local s, c = math.sin(b), math.cos(b)
-		local function at(fx, lx) return -(lx * c + fx * s), fx * c - lx * s end
-		local pts = { { 17, 0 }, { -12, 11 }, { -5, 0 }, { -12, -11 } }
-		for i = 1, 4 do
-			local a, bb = pts[i], pts[i % 4 + 1]
-			local x1, y1 = at(a[1], a[2])
-			local x2, y2 = at(bb[1], bb[2])
-			h.arrow:line(x1, y1, x2, y2, INK, 1, 4)
-		end
-	end
-	h.arrow:finish()
-end
-
-function R:DrawRoad(h)
-	local L = h.roadLines
-	L:begin()
-	local px, py = position()
-	local f = GetPlayerFacing and GetPlayerFacing()
-	if px and f then
-		local k = 2.4 -- pixels per yard
-		local oy = -ROAD_H / 2 + 60 -- you: in the lower third
-		local cf, sf = math.cos(f), math.sin(f)
-		local function at(x, y) -- heading up: ahead = up, left = left
-			local dx, dy = x - px, y - py
-			local fwd, left = dx * cf + dy * sf, -dx * sf + dy * cf
-			return -left * k, fwd * k + oy
-		end
-		local pts = self.simple
-		local vis = {}
-		for i, p in ipairs(pts) do
-			local d = (p[1] - px) ^ 2 + (p[2] - py) ^ 2
-			vis[i] = d < 170 * 170
-		end
-		for pass = 1, 3 do
-			for i = 2, #pts do
-				if vis[i] or vis[i - 1] then
-					local x1, y1 = at(pts[i - 1][1], pts[i - 1][2])
-					local x2, y2 = at(pts[i][1], pts[i][2])
-					if pass == 1 then L:line(x1, y1, x2, y2, INK, 1, 16)
-					elseif pass == 2 then L:line(x1, y1, x2, y2, ROAD, 1, 12)
-					else L:line(x1, y1, x2, y2, ROADLINE, 0.8, 1) end
-				end
-			end
-		end
-		-- gates: checkered across the road, coloured by state
-		for i, g in ipairs(self.stage.gates) do
-			local st = self:GateState(i)
-			local col = st == "next" and { 1, 0.82, 0.29 } or (st == "passed" and GREEN or ORANGE)
-			local hx, hy = -math.sin(g.angle) * g.width / 2, math.cos(g.angle) * g.width / 2
-			local x1, y1 = at(g.x - hx, g.y - hy)
-			local x2, y2 = at(g.x + hx, g.y + hy)
-			L:line(x1, y1, x2, y2, INK, 1, 6)
-			L:line(x1, y1, x2, y2, col, 1, 4)
-		end
-		-- the ghost: a white arrow
-		if self.state == "running" then
-			local gx, gy = self:GhostAt(self:Elapsed())
-			if gx then
-				local x, y = at(gx, gy)
-				L:line(x - 5, y - 5, x, y + 6, WHITE, 1, 3)
-				L:line(x + 5, y - 5, x, y + 6, WHITE, 1, 3)
-			end
-		end
-		-- you: the red arrow
-		L:line(-9, oy - 10, 0, oy + 12, WHITE, 1, 6)
-		L:line(9, oy - 10, 0, oy + 12, WHITE, 1, 6)
-		L:line(-9, oy - 10, 0, oy + 12, PLAYER, 1, 3.5)
-		L:line(9, oy - 10, 0, oy + 12, PLAYER, 1, 3.5)
-	end
-	L:finish()
-end
-
-function R:DrawOverview(h)
-	local L = h.overLines
-	L:begin()
-	local b = self.bounds
-	local span = math.max(b.x1 - b.x0, b.y1 - b.y0, 1)
-	local k = 50 / span
-	local cx, cy = (b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2
-	local function at(x, y) return -(y - cy) * k, (x - cx) * k end -- north up
-	local pts = self.simple
-	for i = 2, #pts do
-		local x1, y1 = at(pts[i - 1][1], pts[i - 1][2])
-		local x2, y2 = at(pts[i][1], pts[i][2])
-		L:line(x1, y1, x2, y2, WHITE, 0.9, 2)
-	end
-	local function dot(x, y, c, s)
-		local sx, sy = at(x, y)
-		L:line(sx - s, sy, sx + s, sy, c, 1, s * 2)
-	end
-	if self.state == "running" then
-		local gx, gy = self:GhostAt(self:Elapsed())
-		if gx then dot(gx, gy, { 0.37, 0.64, 0.88 }, 3) end
-	end
-	local px, py = position()
-	if px then dot(px, py, PLAYER, 3.5) end
-	L:finish()
-end
-
-function R:UpdateHUD()
+function R:UpdateHUD(dt)
 	local h = self.hud
 	if not h or not self.stage then return end
+	dt = dt or 0.016
+	local e = h.ease
 	local stage = self.stage
 	local now = GetTime()
-	if self.flashAt and now - self.flashAt > 2.5 then h.flash:Hide() end
+	if self.flashAt then
+		local age = now - self.flashAt
+		if age > 2.5 then h.flash:Hide() else h.flash:SetAlpha(math.min(1, (2.5 - age) * 2)) end
+	end
 
-	local lap = ""
+	h.time:SetText(A.FormatTime(self:Elapsed()))
+	local total = #self.seq - 1
+	local done = self.state == "finished" and total or math.max(0, self.next - 2)
+	if self.state == "approach" then done = 0 end
+	e.fill = UI.Ease(e.fill, total > 0 and done / total or 0, dt, 8)
+	h.fill:SetWidth(math.max(6, (CARD_W - 28) * e.fill))
 	if stage.type == "circuit" then
 		local n = #stage.gates
-		local done = math.max(0, self.next - 2)
-		lap = "  ·  " .. T["Lap %d/%d"]:format(math.min(stage.laps, math.floor(done / n) + 1), stage.laps)
+		local lapsDone = self.state == "finished" and stage.laps or math.min(stage.laps, math.floor(math.max(0, self.next - 2) / n) + 1)
+		h.lap:SetText(T["Lap %d/%d"]:format(lapsDone, stage.laps))
+	else
+		h.lap:SetText(T["Checkpoint %d of %d"]:format(done, total))
 	end
-	h.time:SetText(A.FormatTime(self:Elapsed()))
 
 	if self.state == "finished" then
 		local d, c = A.FormatDelta(self.result.delta)
-		h.bandBg:SetColorTexture(GREEN[1], GREEN[2], GREEN[3], 1)
 		h.what:SetText(self.result.newBest and T["NEW BEST"] or T["FINISH"])
+		h.what:SetTextColor(UI.GREEN[1], UI.GREEN[2], UI.GREEN[3])
 		h.sub:SetText(stage.name)
 		h.dist:SetText("")
-		h.arrow:begin(); h.arrow:finish()
-		h.delta:SetText(d)
-		h.delta:SetTextColor(c[1], c[2], c[3])
+		h.dial:SetVertexColor(UI.GREEN[1], UI.GREEN[2], UI.GREEN[3])
+		h.arrow:SetRotation(0)
+		h.fill:SetColor(UI.GREEN, 1)
+		h.pill:Show(); h.pill:SetColor(c, 1); h.pillText:SetText(d); h.bestText:Hide()
 		h.again:Show()
-		if not A.db.settings.compactHUD then self:DrawRoad(h) end
-		self:DrawOverview(h)
 		if now - (self.finishedAt or now) > 20 then self:Stop(true) end
 		return
 	end
 	h.again:Hide()
-	h.bandBg:SetColorTexture(1, 0.82, 0.29, 1)
+	h.what:SetTextColor(UI.YELLOW[1], UI.YELLOW[2], UI.YELLOW[3])
+	h.dial:SetVertexColor(UI.YELLOW[1], UI.YELLOW[2], UI.YELLOW[3])
+	h.fill:SetColor(UI.YELLOW, 1)
 
+	-- split pill for a few seconds after each gate, otherwise your best time
 	local split = self.lastSplit
-	if split and now - split.at < 6 then
+	if split and now - split.at < 5 then
 		local d, c = A.FormatDelta(split.delta)
-		h.delta:SetText(d)
-		h.delta:SetTextColor(c[1], c[2], c[3])
-	elseif not split then
-		h.delta:SetText(self.best and A.FormatTime(self.best.time) or "--")
-		h.delta:SetTextColor(0.75, 0.78, 0.74)
+		h.pill:Show(); h.pill:SetColor(c, 1); h.pillText:SetText(d)
+		h.pill:SetAlpha(math.min(1, (5 - (now - split.at)) * 2))
+		h.bestText:Hide()
+	else
+		h.pill:Hide()
+		h.bestText:Show()
+		h.bestText:SetText(self.best and T["Best: %s"]:format(A.FormatTime(self.best.time)) or "")
 	end
-	h.deltaLabel:SetText((split and now - split.at < 6) and T["Split"] or T["Best"])
 
 	local g, i = self:NextGate()
 	local px, py = position()
-	local dist = (g and px) and round(math.sqrt((g.x - px) ^ 2 + (g.y - py) ^ 2)) or 0
 	if self.state == "approach" then
 		h.what:SetText("START")
 		h.sub:SetText(stage.name)
 	else
 		h.what:SetText(i == #self.seq and "FINISH" or ("CP " .. (i - 1)))
-		h.sub:SetText(stage.name .. lap)
+		h.sub:SetText(stage.name)
 	end
-	h.dist:SetText(T["%d yd"]:format(dist))
-	if g then bandArrow(h, g.x, g.y) end
-	if not A.db.settings.compactHUD then self:DrawRoad(h) end
-	self:DrawOverview(h)
+	if g and px then
+		local dist = math.sqrt((g.x - px) ^ 2 + (g.y - py) ^ 2)
+		e.dist = UI.Ease(e.dist, dist, dt, 10)
+		h.dist:SetText(T["%d yd"]:format(round(e.dist)))
+		local f = GetPlayerFacing and GetPlayerFacing()
+		if f then
+			local b = math.atan2(g.y - py, g.x - px) - f -- 0 ahead, positive left
+			e.angle = UI.EaseAngle(e.angle, b, dt, 14)
+			h.arrow:SetRotation(e.angle)
+		end
+	end
+end
+
+local function label(parent, template, justify)
+	local f = parent:CreateFontString(nil, "OVERLAY", template)
+	f:SetJustifyH(justify or "CENTER")
+	return f
 end
 
 -- Stage list ------------------------------------------------------------------------------------

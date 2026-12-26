@@ -82,10 +82,9 @@ Outro addon está usando o marcador do mapa: sem desenho no mundo.
 Sem desenho no mundo aqui: %s
 O desenho no chão é graças ao rastreamento de câmera do Drawcraft. Obrigado, Drawcraft!
 %d de %d etapas com tempo
-Recorde
 Clique: cartão da etapa
 Ainda não há etapas neste mapa.
-Parcial
 Etapas no mapa
 Ponto de rota
 Ponto de rota definido: largada de %s.
+Checkpoint %d de %d

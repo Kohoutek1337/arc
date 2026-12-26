@@ -478,7 +478,7 @@ function E:Refresh()
 
 	if C_Map and C_Map.GetBestMapForUnit then self:DrawMapArt(k) end
 
-	local lineAt = pooled(p.lines, function() return p.map:CreateLine(nil, "ARTWORK") end)
+	local lineAt = pooled(p.lines, function() return A.UI.Line(p.map) end)
 	local markAt = pooled(p.marks, function()
 		local f = p.map:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 		f:SetShadowOffset(1, -1)
@@ -492,8 +492,8 @@ function E:Refresh()
 		local x2, y2 = at(bx, by)
 		l:SetStartPoint("CENTER", p.map, x1, y1)
 		l:SetEndPoint("CENTER", p.map, x2, y2)
-		l:SetColorTexture(color[1], color[2], color[3], alpha)
-		l:SetThickness(thick)
+		l:SetVertexColor(color[1], color[2], color[3], alpha)
+		l:SetThickness(thick * 1.4)
 	end
 	local function gate(g, color, alpha, text)
 		local hx, hy = -math.sin(g.angle) * g.width / 2, math.cos(g.angle) * g.width / 2
